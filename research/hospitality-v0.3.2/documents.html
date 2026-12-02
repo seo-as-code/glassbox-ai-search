@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentos — AI Search Diagnostic Lab</title>
+<style>
+/* AI Search Diagnostic Lab — Research Interface
+   Static, dependency-free stylesheet. Generated pages link this file;
+   it is hand-written (the one part of research/ that is NOT
+   generated from data) — see src/research/build.py. */
+
+:root {
+  --paper: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f1ee;
+  --ink: #1b1e1c;
+  --ink-muted: #565b57;
+  --ink-faint: #83887f;
+  --rule: #dcdfd8;
+  --rule-strong: #c1c6bc;
+  --accent: #0f6b5c;
+  --accent-soft: #e3efe9;
+  --warn: #9a6a13;
+  --warn-soft: #f7eed9;
+  --crit: #a3352b;
+  --crit-soft: #f8e6e3;
+  --muted-badge: #5a5f6b;
+  --muted-badge-soft: #eceef2;
+  --link: #0f6b5c;
+  --code-bg: #eef0ec;
+  --shadow: 0 1px 2px rgba(20, 24, 20, .06), 0 4px 14px -8px rgba(20, 24, 20, .18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14171a;
+    --surface: #1b1f22;
+    --surface-2: #21262a;
+    --ink: #e7e9e4;
+    --ink-muted: #a9aea6;
+    --ink-faint: #767c74;
+    --rule: #2c3236;
+    --rule-strong: #3a4146;
+    --accent: #52b8a1;
+    --accent-soft: #16302a;
+    --warn: #d9a94a;
+    --warn-soft: #332a15;
+    --crit: #e08579;
+    --crit-soft: #332019;
+    --muted-badge: #a7acb8;
+    --muted-badge-soft: #262a30;
+    --link: #52b8a1;
+    --code-bg: #20262a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  }
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+code, .mono, .id { font-family: "SF Mono", "Cascadia Code", Consolas, "Courier New", monospace; }
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---- shell / nav ---- */
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+@media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
+
+nav.sitenav {
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  padding: 20px 14px;
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+}
+@media (max-width: 860px) { nav.sitenav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); } }
+nav.sitenav .brand { font-weight: 700; font-size: 14.5px; margin-bottom: 2px; }
+nav.sitenav .brand-sub { font-family: monospace; font-size: 11px; color: var(--ink-faint); margin-bottom: 16px; }
+nav.sitenav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+nav.sitenav li a {
+  display: block; padding: 7px 9px; border-radius: 5px; color: var(--ink-muted); font-size: 13.5px;
+}
+nav.sitenav li a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+nav.sitenav li a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav.sitenav .navgroup-label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint);
+  margin: 16px 0 4px; padding: 0 9px;
+}
+nav.sitenav .navgroup-label:first-of-type { margin-top: 4px; }
+
+main.content { padding: 32px 40px 80px; max-width: 1180px; }
+@media (max-width: 640px) { main.content { padding: 20px 16px 60px; } }
+
+header.pagehead { margin-bottom: 26px; border-bottom: 1px solid var(--rule-strong); padding-bottom: 16px; }
+header.pagehead h1 { font-size: 26px; margin: 0 0 6px; }
+header.pagehead .lede { color: var(--ink-muted); max-width: 74ch; margin: 0; font-size: 15px; }
+header.pagehead .crumbs { font-family: monospace; font-size: 11.5px; color: var(--ink-faint); margin-bottom: 8px; }
+
+h2 { font-size: 19px; margin: 34px 0 12px; }
+h2:first-of-type { margin-top: 0; }
+h3 { font-size: 15.5px; margin: 20px 0 8px; }
+p { max-width: 76ch; }
+
+/* ---- status / phase callouts ---- */
+.callout { border-left: 3px solid var(--rule-strong); background: var(--surface-2); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; font-size: 15px; color: var(--ink-muted); }
+.callout.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--ink); }
+.callout.not-implemented { border-color: var(--ink-faint); background: var(--surface-2); font-style: italic; }
+
+/* ---- badges ---- */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; font-family: monospace; font-size: 10.5px;
+  letter-spacing: .03em; text-transform: uppercase; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+  border: 1px solid currentColor; white-space: nowrap; line-height: 1.6;
+}
+.badge .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge.type-evidence { color: var(--accent); background: var(--accent-soft); }
+.badge.type-claim { color: var(--warn); background: var(--warn-soft); }
+.badge.type-inference { color: #4a5fc1; background: #e6e9fb; }
+.badge.type-noise { color: var(--muted-badge); background: var(--muted-badge-soft); }
+@media (prefers-color-scheme: dark) { .badge.type-inference { color: #9aa7f5; background: #1d2140; } }
+.badge.scope-property { color: var(--accent); background: var(--accent-soft); }
+.badge.scope-brand { color: #8a4fae; background: #f1e6f7; }
+.badge.scope-format { color: var(--warn); background: var(--warn-soft); }
+.badge.scope-locality { color: var(--muted-badge); background: var(--muted-badge-soft); }
+@media (prefers-color-scheme: dark) { .badge.scope-brand { color: #cb9bea; background: #2c1d37; } }
+.badge.pol-exists { color: var(--accent); }
+.badge.pol-absent { color: var(--crit); }
+.badge.pol-typical { color: var(--warn); }
+.badge.str-high { color: var(--accent); }
+.badge.str-medium { color: var(--warn); }
+.badge.str-low { color: var(--muted-badge); }
+.badge.rel-high { color: var(--accent); }
+.badge.rel-medium { color: var(--warn); }
+.badge.rel-low, .badge.rel-none { color: var(--muted-badge); }
+.badge.status-verified_official_site { color: var(--accent); }
+.badge.status-partially_verified { color: var(--warn); }
+.badge.status-public_knowledge_conservative { color: var(--crit); }
+.badge.cov-covered { color: var(--accent); background: var(--accent-soft); }
+.badge.cov-partially_covered { color: var(--warn); background: var(--warn-soft); }
+.badge.cov-not_covered { color: var(--crit); background: var(--crit-soft); }
+.tag { font-family: monospace; font-size: 11px; color: var(--ink-muted); background: var(--surface-2); border: 1px solid var(--rule); padding: 1px 7px; border-radius: 4px; display: inline-block; }
+
+/* ---- cards / lists ---- */
+.card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px;
+  box-shadow: var(--shadow); margin-bottom: 14px; scroll-margin-top: 84px;
+}
+.card > .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.card > .card-head .name { font-weight: 700; font-size: 15.5px; }
+.card > .card-head .spacer { margin-left: auto; }
+.card .fieldrow { display: flex; gap: 8px; margin: 4px 0; font-size: 15px; }
+.card .fieldrow .k { color: var(--ink-faint); min-width: 108px; flex: none; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.card .fieldrow .v { color: var(--ink); }
+.card .body-text { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
+.card .body-text.chunk-text { font-size: 16px; line-height: 1.6; }
+.card details.nested { margin-top: 8px; }
+.card details.nested > summary { cursor: pointer; font-size: 13px; color: var(--ink-muted); padding: 4px 0; }
+.card .rationale { font-size: 15px; color: var(--ink-muted); font-style: italic; margin-top: 6px; }
+.mini-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mini-list li { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; background: var(--surface-2); font-size: 15px; }
+
+/* ---- filter bar ---- */
+.filterbar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: end; background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; position: sticky; top: 0; z-index: 5; box-shadow: var(--shadow);
+}
+.filterbar .field { display: flex; flex-direction: column; gap: 3px; }
+.filterbar label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+.filterbar input[type="search"], .filterbar select {
+  font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--paper); color: var(--ink); min-width: 130px;
+}
+.filterbar input[type="search"] { min-width: 220px; }
+.filterbar .count { margin-left: auto; font-size: 12.5px; color: var(--ink-muted); align-self: center; font-family: monospace; }
+.filterbar button.reset {
+  font: inherit; font-size: 12.5px; padding: 6px 10px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--surface-2); color: var(--ink-muted); cursor: pointer;
+}
+.filterbar button.reset:hover { color: var(--ink); }
+[data-filterable][hidden] { display: none !important; }
+
+/* ---- tables ---- */
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; margin: 10px 0 20px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+thead th { position: sticky; top: 0; background: var(--surface-2); text-align: left; padding: 9px 11px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); border-bottom: 1px solid var(--rule-strong); }
+tbody td { padding: 9px 11px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface-2); }
+
+/* ---- stat tiles ---- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 16px 0 26px; }
+.stat-tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; box-shadow: var(--shadow); }
+.stat-tile .num { font-family: monospace; font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-tile .label { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; }
+.stat-tile a { color: inherit; display: block; }
+.stat-tile a:hover { text-decoration: none; }
+.stat-tile a:hover .num { text-decoration: underline; }
+
+/* ---- pipeline diagram ---- */
+.pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.pipeline .step { border: 1px solid var(--rule-strong); border-radius: 6px; padding: 8px 12px; font-size: 15px; background: var(--surface); }
+.pipeline .step.done { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.pipeline .step.future { color: var(--ink-faint); border-style: dashed; }
+.pipeline .arrow { color: var(--ink-faint); }
+
+/* ---- provenance chain ---- */
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: monospace; font-size: 12.5px; margin: 10px 0; }
+.chain .node { border: 1px solid var(--rule-strong); border-radius: 5px; padding: 5px 9px; background: var(--surface); }
+.chain .arrow { color: var(--ink-faint); }
+
+/* ---- taxonomy grid (fact/observation/evidence/...) ---- */
+.taxo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+.taxo-item { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; background: var(--surface); }
+.taxo-item .term { font-family: monospace; font-weight: 700; font-size: 12.5px; text-transform: uppercase; color: var(--accent); }
+.taxo-item p { margin: 6px 0 0; font-size: 15px; color: var(--ink-muted); }
+
+footer.sitefoot { border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 16px; font-size: 12px; color: var(--ink-faint); font-family: monospace; }
+
+.hierarchy { margin: 10px 0 18px; }
+.hierarchy .need { font-weight: 700; margin-bottom: 4px; }
+.hierarchy .outcome { color: var(--ink-faint); font-style: italic; font-size: 15px; margin: 2px 0 10px; }
+.hierarchy ul.dims { list-style: none; margin: 0; padding-left: 4px; display: flex; flex-direction: column; gap: 10px; }
+.hierarchy ul.dims > li { border-left: 2px solid var(--accent); padding-left: 12px; }
+.hierarchy ul.dims .dimname { font-family: monospace; font-weight: 600; }
+.hierarchy ul.crit { list-style: none; margin: 4px 0 0; padding: 0; }
+.hierarchy ul.crit li { font-size: 14px; color: var(--ink-muted); padding: 2px 0 2px 14px; position: relative; }
+.hierarchy ul.crit li::before { content: "└"; position: absolute; left: 0; color: var(--ink-faint); }
+
+.gap-flag { color: var(--crit); font-weight: 600; font-size: 12px; }
+
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="sitenav"><div class="brand">AI Search Diagnostic Lab</div><div class="brand-sub">dataset hospitality_es_hotels@0.3.2 · CONGELADO · interfaz de investigación</div><ul><div class="navgroup-label">Visión general</div><li><a href="index.html" class="">Panel</a></li><li><a href="methodology.html" class="">Metodología</a></li><li><a href="audit.html" class="">Auditoría del dataset</a></li><div class="navgroup-label">Corpus</div><li><a href="information-needs.html" class="">Necesidades de información</a></li><li><a href="queries.html" class="">Consultas</a></li><li><a href="entities.html" class="">Entidades</a></li><li><a href="documents.html" class="active">Documentos</a></li><li><a href="chunks.html" class="">Chunks</a></li><div class="navgroup-label">Ground truth</div><li><a href="evidence.html" class="">Anotaciones de evidencia</a></li><li><a href="relevance.html" class="">Etiquetas de relevancia</a></li><div class="navgroup-label">Más allá de la Fase 1</div><li><a href="experiments.html" class="">Experimentos</a></li><li><a href="results.html" class="">Resultados</a></li><li><a href="reproducibility.html" class="">Reproducibilidad</a></li></ul></nav>
+<main class="content">
+<header class="pagehead">
+
+<h1>Documentos</h1>
+<p class="lede">60 documentos fuente (6 por hotel). Cada uno muestra su fuente declarada, su estado de verificación, y el texto completo que aporta al corpus — nada resumido.</p>
+</header>
+<div data-filter-group><div class="filterbar" data-filter-group><div class="field"><label for="f-q">Buscar título / contenido</label><input type="search" id="f-q" data-filter="q" placeholder="Buscar…"></div><div class="field"><label for="f-entity">Entidad</label><select id="f-entity" data-filter="entity"><option value="">Todos</option><option value="HOTEL_001">HOTEL_001 — Hotel Alfa</option><option value="HOTEL_002">HOTEL_002 — Hotel Beta</option><option value="HOTEL_003">HOTEL_003 — Hotel Gamma</option><option value="HOTEL_004">HOTEL_004 — Hotel Delta</option><option value="HOTEL_005">HOTEL_005 — Hotel Epsilon</option><option value="HOTEL_006">HOTEL_006 — Hotel Zeta</option><option value="HOTEL_007">HOTEL_007 — Hotel Eta</option><option value="HOTEL_008">HOTEL_008 — Hotel Theta</option><option value="HOTEL_009">HOTEL_009 — Hotel Iota</option><option value="HOTEL_010">HOTEL_010 — Hotel Lambda</option></select></div><div class="field"><label for="f-source">Fuente</label><select id="f-source" data-filter="source"><option value="">Todos</option><option value="official_website">sitio oficial</option><option value="other_public_source">otra fuente pública</option><option value="public_directory">directorio público</option></select></div><div class="field"><label for="f-status">Estado de verificación</label><select id="f-status" data-filter="status"><option value="">Todos</option><option value="partially_verified">parcialmente verificado</option><option value="public_knowledge_conservative">conocimiento público, conservador</option><option value="verified_official_site">verificado en el sitio oficial</option></select></div><button type="button" class="reset" data-filter-reset>Restablecer</button><div class="count"><span data-filter-count></span> mostrados</div></div>
+<div class="card" id="DOC_001" data-filterable data-entity="HOTEL_001" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Alfa — Información general Hotel Alfa forma parte del grupo Grupo Alfa y se posiciona como un hotel de negocios contiguo al recinto de IFEMA - Feria de Madrid. Está orientado a viajeros que asisten a ferias, congresos y reuniones corporativas en el distrito ferial del norte de Madrid. Como en otras propiedades urbanas de negocios de Grupo Alfa, su propuesta se centra en estancias funcionales más que en turismo de ocio.">
+  <div class="card-head"><span class="id mono">DOC_001</span><span class="name">Hotel Alfa — Información general</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-alfa.example/">https://hotel-alfa.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-brand"><span class="dot"></span>marca</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Alfa forma parte del grupo Grupo Alfa y se posiciona como un hotel de negocios contiguo al recinto de IFEMA - Feria de Madrid. Está orientado a viajeros que asisten a ferias, congresos y reuniones corporativas en el distrito ferial del norte de Madrid. Como en otras propiedades urbanas de negocios de Grupo Alfa, su propuesta se centra en estancias funcionales más que en turismo de ocio.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_001">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_002" data-filterable data-entity="HOTEL_001" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Alfa — Ubicación y transporte El hotel se sitúa junto al recinto ferial de IFEMA - Feria de Madrid, lo que permite acceder a los pabellones sin un traslado largo durante los días de evento. El aeropuerto Adolfo Suárez Madrid-Barajas se encuentra a corta distancia en coche desde esta zona de la ciudad. Esta combinación de cercanía ferial y acceso razonable al aeropuerto es el principal argumento de ubicación de la propiedad.">
+  <div class="card-head"><span class="id mono">DOC_002</span><span class="name">Hotel Alfa — Ubicación y transporte</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-alfa.example/">https://hotel-alfa.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El hotel se sitúa junto al recinto ferial de IFEMA - Feria de Madrid, lo que permite acceder a los pabellones sin un traslado largo durante los días de evento. El aeropuerto Adolfo Suárez Madrid-Barajas se encuentra a corta distancia en coche desde esta zona de la ciudad. Esta combinación de cercanía ferial y acceso razonable al aeropuerto es el principal argumento de ubicación de la propiedad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_002">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_003" data-filterable data-entity="HOTEL_001" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Alfa — Habitaciones Las habitaciones siguen el formato estándar de hotel de negocios habitual en las propiedades urbanas de la marca Grupo Alfa, con espacio de trabajo y conectividad pensados para estancias profesionales cortas. No se trata de un hotel de formato resort ni orientado al ocio familiar. Los detalles exactos de categorías y número de habitaciones de esta propiedad concreta no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_003</span><span class="name">Hotel Alfa — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-alfa.example/">https://hotel-alfa.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Las habitaciones siguen el formato estándar de hotel de negocios habitual en las propiedades urbanas de la marca Grupo Alfa, con espacio de trabajo y conectividad pensados para estancias profesionales cortas. No se trata de un hotel de formato resort ni orientado al ocio familiar. Los detalles exactos de categorías y número de habitaciones de esta propiedad concreta no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_003">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_004" data-filterable data-entity="HOTEL_001" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Alfa — Instalaciones Los hoteles de negocios de este tipo suelen incluir restaurante, bar e instalaciones básicas de fitness junto a su infraestructura para eventos. Las amenidades de ocio, como un spa, no son habituales en este formato de hotel. Las instalaciones exactas de esta propiedad no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_004</span><span class="name">Hotel Alfa — Instalaciones</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-alfa.example/">https://hotel-alfa.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-format"><span class="dot"></span>formato</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Los hoteles de negocios de este tipo suelen incluir restaurante, bar e instalaciones básicas de fitness junto a su infraestructura para eventos. Las amenidades de ocio, como un spa, no son habituales en este formato de hotel. Las instalaciones exactas de esta propiedad no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_004">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_005" data-filterable data-entity="HOTEL_001" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Alfa — Espacios para eventos y negocio El posicionamiento central del hotel gira en torno a salas de reuniones y espacios para eventos dimensionados para grupos que asisten a ferias y congresos en IFEMA. Este formato favorece estancias cortas y funcionales ligadas a fechas de eventos concretos, más que visitas de ocio prolongadas. La asistencia a ferias y congresos es el principal motor de demanda para este tipo de propiedad.">
+  <div class="card-head"><span class="id mono">DOC_005</span><span class="name">Hotel Alfa — Espacios para eventos y negocio</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: business</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-alfa.example/">https://hotel-alfa.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El posicionamiento central del hotel gira en torno a salas de reuniones y espacios para eventos dimensionados para grupos que asisten a ferias y congresos en IFEMA. Este formato favorece estancias cortas y funcionales ligadas a fechas de eventos concretos, más que visitas de ocio prolongadas. La asistencia a ferias y congresos es el principal motor de demanda para este tipo de propiedad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_005">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_006" data-filterable data-entity="HOTEL_001" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Alfa — Restauración Como en la mayoría de hoteles de formato negocio, la restauración se limita generalmente a un servicio de desayuno y un restaurante para huéspedes de estancia corta, más que a un concepto gastronómico de destino. Esto es habitual en propiedades orientadas a ferias y congresos. Este aspecto tiene una relevancia limitada para quien elige un hotel específicamente por su cercanía a IFEMA.">
+  <div class="card-head"><span class="id mono">DOC_006</span><span class="name">Hotel Alfa — Restauración</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: dining</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-alfa.example/">https://hotel-alfa.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Como en la mayoría de hoteles de formato negocio, la restauración se limita generalmente a un servicio de desayuno y un restaurante para huéspedes de estancia corta, más que a un concepto gastronómico de destino. Esto es habitual en propiedades orientadas a ferias y congresos. Este aspecto tiene una relevancia limitada para quien elige un hotel específicamente por su cercanía a IFEMA.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_006">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_007" data-filterable data-entity="HOTEL_002" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Beta — Información general Hotel Beta forma parte del grupo Grupo Beta y se posiciona como un hotel de tránsito próximo al aeropuerto Adolfo Suárez Madrid-Barajas. Los hoteles de formato aeropuerto de Grupo Beta están generalmente diseñados para estancias cortas antes o después de un vuelo, más que como base para explorar la ciudad. La marca está ampliamente asociada a viajes de negocios y funcionales en su red europea.">
+  <div class="card-head"><span class="id mono">DOC_007</span><span class="name">Hotel Beta — Información general</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_002">Hotel Beta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-beta.example/">https://hotel-beta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-brand"><span class="dot"></span>marca</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Beta forma parte del grupo Grupo Beta y se posiciona como un hotel de tránsito próximo al aeropuerto Adolfo Suárez Madrid-Barajas. Los hoteles de formato aeropuerto de Grupo Beta están generalmente diseñados para estancias cortas antes o después de un vuelo, más que como base para explorar la ciudad. La marca está ampliamente asociada a viajes de negocios y funcionales en su red europea.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_007">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_008" data-filterable data-entity="HOTEL_002" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Beta — Ubicación y transporte El hotel se ubica en la zona que da servicio al aeropuerto de Madrid-Barajas, dentro del radio de las terminales. Los hoteles de formato aeropuerto de este tipo suelen ofrecer o coordinar una conexión de shuttle hacia las terminales, aunque el detalle exacto de ese servicio para esta propiedad no se ha verificado de forma independiente. Esta ubicación prioriza minimizar el tiempo de traslado frente a la cercanía al centro de Madrid.">
+  <div class="card-head"><span class="id mono">DOC_008</span><span class="name">Hotel Beta — Ubicación y transporte</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_002">Hotel Beta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-beta.example/">https://hotel-beta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-format"><span class="dot"></span>formato</span><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El hotel se ubica en la zona que da servicio al aeropuerto de Madrid-Barajas, dentro del radio de las terminales. Los hoteles de formato aeropuerto de este tipo suelen ofrecer o coordinar una conexión de shuttle hacia las terminales, aunque el detalle exacto de ese servicio para esta propiedad no se ha verificado de forma independiente. Esta ubicación prioriza minimizar el tiempo de traslado frente a la cercanía al centro de Madrid.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_008">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_009" data-filterable data-entity="HOTEL_002" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Beta — Habitaciones Las habitaciones de los hoteles de formato aeropuerto de Grupo Beta son generalmente habitaciones estándar de negocio, dimensionadas para estancias de una noche tipo escala. No se trata de habitaciones de tipo resort ni orientadas a familias numerosas. Las categorías exactas de esta propiedad no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_009</span><span class="name">Hotel Beta — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_002">Hotel Beta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-beta.example/">https://hotel-beta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Las habitaciones de los hoteles de formato aeropuerto de Grupo Beta son generalmente habitaciones estándar de negocio, dimensionadas para estancias de una noche tipo escala. No se trata de habitaciones de tipo resort ni orientadas a familias numerosas. Las categorías exactas de esta propiedad no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_009">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_010" data-filterable data-entity="HOTEL_002" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Beta — Instalaciones Los hoteles de aeropuerto de este formato suelen ofrecer restaurante/bar e instalaciones básicas de negocio, en lugar de amenidades de ocio como un spa. Las instalaciones están generalmente orientadas a una estancia breve y práctica más que a una estancia prolongada. Las instalaciones exactas de esta propiedad no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_010</span><span class="name">Hotel Beta — Instalaciones</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_002">Hotel Beta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-beta.example/">https://hotel-beta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Los hoteles de aeropuerto de este formato suelen ofrecer restaurante/bar e instalaciones básicas de negocio, en lugar de amenidades de ocio como un spa. Las instalaciones están generalmente orientadas a una estancia breve y práctica más que a una estancia prolongada. Las instalaciones exactas de esta propiedad no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_010">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_011" data-filterable data-entity="HOTEL_002" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Beta — Perfil de negocio El posicionamiento de marca de Grupo Beta en su red tiende hacia el viaje de negocios y funcional, y los hoteles de formato aeropuerto como este se usan habitualmente para salidas tempranas o llegadas tardías ligadas a viajes de trabajo. La relevancia de negocio de esta propiedad concreta es secundaria frente a su función principal de tránsito aeroportuario. No dispone de salas de reuniones dimensionadas para congresos como las de un hotel ferial.">
+  <div class="card-head"><span class="id mono">DOC_011</span><span class="name">Hotel Beta — Perfil de negocio</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_002">Hotel Beta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: business</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-beta.example/">https://hotel-beta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El posicionamiento de marca de Grupo Beta en su red tiende hacia el viaje de negocios y funcional, y los hoteles de formato aeropuerto como este se usan habitualmente para salidas tempranas o llegadas tardías ligadas a viajes de trabajo. La relevancia de negocio de esta propiedad concreta es secundaria frente a su función principal de tránsito aeroportuario. No dispone de salas de reuniones dimensionadas para congresos como las de un hotel ferial.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_011">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_012" data-filterable data-entity="HOTEL_002" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Beta — Restauración La restauración en hoteles de formato aeropuerto suele ser un servicio de desayuno/restaurante de conveniencia, más que una oferta gastronómica de destino. Esto es coherente con el uso típico de este tipo de propiedad como parada corta ligada a un vuelo. Este aspecto tiene un peso reducido en la decisión de reservar una estancia de tránsito aeroportuario.">
+  <div class="card-head"><span class="id mono">DOC_012</span><span class="name">Hotel Beta — Restauración</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_002">Hotel Beta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: dining</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-beta.example/">https://hotel-beta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-format"><span class="dot"></span>formato</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La restauración en hoteles de formato aeropuerto suele ser un servicio de desayuno/restaurante de conveniencia, más que una oferta gastronómica de destino. Esto es coherente con el uso típico de este tipo de propiedad como parada corta ligada a un vuelo. Este aspecto tiene un peso reducido en la decisión de reservar una estancia de tránsito aeroportuario.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_012">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_013" data-filterable data-entity="HOTEL_003" data-source="official_website" data-status="partially_verified" data-search="Hotel Gamma — Información general Hotel Gamma forma parte de la colección Grupo Gamma, que el propio sitio de la marca describe como &#x27;one-of-a-kind destinations&#x27; y posiciona sus propiedades urbanas como &#x27;urban destinations for an effortless yet enriching escape&#x27;. La propiedad de Madrid se ubica en el Paseo de la Castellana, en el barrio de Salamanca, una de las zonas más exclusivas de la ciudad. El posicionamiento de marca de Grupo Gamma enfatiza el bienestar y la gastronomía como pilares centrales de la experiencia del huésped.">
+  <div class="card-head"><span class="id mono">DOC_013</span><span class="name">Hotel Gamma — Información general</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-gamma.example/">https://hotel-gamma.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-brand"><span class="dot"></span>marca</span><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Gamma forma parte de la colección Grupo Gamma, que el propio sitio de la marca describe como &#x27;one-of-a-kind destinations&#x27; y posiciona sus propiedades urbanas como &#x27;urban destinations for an effortless yet enriching escape&#x27;. La propiedad de Madrid se ubica en el Paseo de la Castellana, en el barrio de Salamanca, una de las zonas más exclusivas de la ciudad. El posicionamiento de marca de Grupo Gamma enfatiza el bienestar y la gastronomía como pilares centrales de la experiencia del huésped.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_013">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_014" data-filterable data-entity="HOTEL_003" data-source="official_website" data-status="partially_verified" data-search="Hotel Gamma — Ubicación La ubicación en la Castellana sitúa al hotel en una de las avenidas principales de Madrid, dentro del barrio de Salamanca. Esta zona está generalmente asociada a comercio de lujo y cercanía a distritos de negocio y cultura del centro de la ciudad. Los tiempos de traslado exactos al aeropuerto u otros puntos de interés no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_014</span><span class="name">Hotel Gamma — Ubicación</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-gamma.example/">https://hotel-gamma.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La ubicación en la Castellana sitúa al hotel en una de las avenidas principales de Madrid, dentro del barrio de Salamanca. Esta zona está generalmente asociada a comercio de lujo y cercanía a distritos de negocio y cultura del centro de la ciudad. Los tiempos de traslado exactos al aeropuerto u otros puntos de interés no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_014">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_015" data-filterable data-entity="HOTEL_003" data-source="official_website" data-status="partially_verified" data-search="Hotel Gamma — Habitaciones Como propiedad Grupo Gamma, el hotel se sitúa dentro del segmento de lujo del grupo, aunque las categorías y el número exacto de habitaciones de la propiedad de Madrid no estaban disponibles en las páginas consultadas para este dataset. El mensaje de marca de Grupo Gamma enfatiza interiores curados y de diseño individualizado en sus propiedades. Esta orientación de diseño es coherente con el posicionamiento general de lujo urbano de la marca.">
+  <div class="card-head"><span class="id mono">DOC_015</span><span class="name">Hotel Gamma — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-gamma.example/">https://hotel-gamma.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-brand"><span class="dot"></span>marca</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Como propiedad Grupo Gamma, el hotel se sitúa dentro del segmento de lujo del grupo, aunque las categorías y el número exacto de habitaciones de la propiedad de Madrid no estaban disponibles en las páginas consultadas para este dataset. El mensaje de marca de Grupo Gamma enfatiza interiores curados y de diseño individualizado en sus propiedades. Esta orientación de diseño es coherente con el posicionamiento general de lujo urbano de la marca.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_015">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_016" data-filterable data-entity="HOTEL_003" data-source="official_website" data-status="partially_verified" data-search="Hotel Gamma — Amenidades El material de marca de Grupo Gamma nombra el bienestar y la gastronomía entre sus pilares de servicio en toda la colección. Los detalles específicos de amenidades de la propiedad de Madrid, como el tamaño del spa o los conceptos de restauración, no se confirmaron en las páginas consultadas para este dataset. Esta es una limitación conocida de trazabilidad para esta propiedad concreta.">
+  <div class="card-head"><span class="id mono">DOC_016</span><span class="name">Hotel Gamma — Amenidades</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-gamma.example/">https://hotel-gamma.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El material de marca de Grupo Gamma nombra el bienestar y la gastronomía entre sus pilares de servicio en toda la colección. Los detalles específicos de amenidades de la propiedad de Madrid, como el tamaño del spa o los conceptos de restauración, no se confirmaron en las páginas consultadas para este dataset. Esta es una limitación conocida de trazabilidad para esta propiedad concreta.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_016">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_017" data-filterable data-entity="HOTEL_003" data-source="official_website" data-status="partially_verified" data-search="Hotel Gamma — Estancia en pareja La ubicación central en Salamanca, combinada con el énfasis de marca de Grupo Gamma en propiedades de lujo con diseño distintivo, es en general coherente con el tipo de posicionamiento que atrae a parejas que buscan una estancia ligada a una ocasión especial. Esta es una inferencia a partir del posicionamiento de marca, no una afirmación específica sobre paquetes o servicios románticos de la propiedad. El hotel no publica en las páginas consultadas un paquete romántico específico.">
+  <div class="card-head"><span class="id mono">DOC_017</span><span class="name">Hotel Gamma — Estancia en pareja</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: romantic_experience</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-gamma.example/">https://hotel-gamma.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La ubicación central en Salamanca, combinada con el énfasis de marca de Grupo Gamma en propiedades de lujo con diseño distintivo, es en general coherente con el tipo de posicionamiento que atrae a parejas que buscan una estancia ligada a una ocasión especial. Esta es una inferencia a partir del posicionamiento de marca, no una afirmación específica sobre paquetes o servicios románticos de la propiedad. El hotel no publica en las páginas consultadas un paquete romántico específico.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_017">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_018" data-filterable data-entity="HOTEL_003" data-source="public_directory" data-status="partially_verified" data-search="Hotel Gamma — Entorno El barrio de Salamanca es conocido en general por su comercio de lujo y su cercanía a atracciones culturales del centro de Madrid. Este aspecto tiene una relevancia directa limitada para un viajero de negocios que elige hotel por cercanía a IFEMA. Puede, en cambio, importar a un huésped de ocio que planea explorar la ciudad a pie.">
+  <div class="card-head"><span class="id mono">DOC_018</span><span class="name">Hotel Gamma — Entorno</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">directorio público</span> <span class="tag">tema: local_attractions</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-gamma.example/">https://hotel-gamma.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-locality"><span class="dot"></span>localidad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El barrio de Salamanca es conocido en general por su comercio de lujo y su cercanía a atracciones culturales del centro de Madrid. Este aspecto tiene una relevancia directa limitada para un viajero de negocios que elige hotel por cercanía a IFEMA. Puede, en cambio, importar a un huésped de ocio que planea explorar la ciudad a pie.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_018">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_019" data-filterable data-entity="HOTEL_004" data-source="official_website" data-status="verified_official_site" data-search="Hotel Delta — Información general Hotel Delta se ubica en el barrio de Salamanca, una zona que el propio sitio del hotel describe como el &#x27;Art Triangle&#x27;. La propiedad tiene, en palabras del propio hotel, &#x27;a long and distinguished history&#x27; en el centro de la ciudad. El edificio está catalogado y protegido como parte del patrimonio arquitectónico de Madrid.">
+  <div class="card-head"><span class="id mono">DOC_019</span><span class="name">Hotel Delta — Información general</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_004">Hotel Delta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-delta.example/">https://hotel-delta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Delta se ubica en el barrio de Salamanca, una zona que el propio sitio del hotel describe como el &#x27;Art Triangle&#x27;. La propiedad tiene, en palabras del propio hotel, &#x27;a long and distinguished history&#x27; en el centro de la ciudad. El edificio está catalogado y protegido como parte del patrimonio arquitectónico de Madrid.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_019">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_020" data-filterable data-entity="HOTEL_004" data-source="official_website" data-status="verified_official_site" data-search="Hotel Delta — Ubicación El hotel se encuentra próximo al Parque del Retiro y a las calles comerciales de la &#x27;Golden Mile&#x27; de Salamanca, según la descripción del propio hotel. Esto lo sitúa en el distrito central de negocio y comercio de Madrid, más que cerca del aeropuerto o de IFEMA. Los tiempos de traslado al aeropuerto no se especifican en las páginas consultadas para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_020</span><span class="name">Hotel Delta — Ubicación</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_004">Hotel Delta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-delta.example/">https://hotel-delta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El hotel se encuentra próximo al Parque del Retiro y a las calles comerciales de la &#x27;Golden Mile&#x27; de Salamanca, según la descripción del propio hotel. Esto lo sitúa en el distrito central de negocio y comercio de Madrid, más que cerca del aeropuerto o de IFEMA. Los tiempos de traslado al aeropuerto no se especifican en las páginas consultadas para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_020">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_021" data-filterable data-entity="HOTEL_004" data-source="official_website" data-status="verified_official_site" data-search="Hotel Delta — Habitaciones El hotel ocupa un edificio histórico, catalogado y protegido como parte del patrimonio arquitectónico de Madrid. El detalle de categorías de habitación no se especifica en las páginas consultadas para este dataset, aunque el posicionamiento de la propiedad es coherente con un hotel de cinco estrellas tradicional en el centro de la ciudad. La estructura protegida condiciona la distribución interior del edificio.">
+  <div class="card-head"><span class="id mono">DOC_021</span><span class="name">Hotel Delta — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_004">Hotel Delta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-delta.example/">https://hotel-delta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El hotel ocupa un edificio histórico, catalogado y protegido como parte del patrimonio arquitectónico de Madrid. El detalle de categorías de habitación no se especifica en las páginas consultadas para este dataset, aunque el posicionamiento de la propiedad es coherente con un hotel de cinco estrellas tradicional en el centro de la ciudad. La estructura protegida condiciona la distribución interior del edificio.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_021">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_022" data-filterable data-entity="HOTEL_004" data-source="official_website" data-status="verified_official_site" data-search="Hotel Delta — Restauración El propio sitio del hotel destaca su restaurante, describiendo &#x27;the best Mediterranean cuisine&#x27; e invitando a disfrutar de &#x27;the best brunch in the city&#x27; con una carta construida en torno a &#x27;excellence, tradition and creativity&#x27;. La restauración es presentada como uno de los puntos fuertes de la propiedad. No se detallan en las páginas consultadas otras amenidades de ocio como spa o piscina.">
+  <div class="card-head"><span class="id mono">DOC_022</span><span class="name">Hotel Delta — Restauración</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_004">Hotel Delta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: dining</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-delta.example/">https://hotel-delta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio sitio del hotel destaca su restaurante, describiendo &#x27;the best Mediterranean cuisine&#x27; e invitando a disfrutar de &#x27;the best brunch in the city&#x27; con una carta construida en torno a &#x27;excellence, tradition and creativity&#x27;. La restauración es presentada como uno de los puntos fuertes de la propiedad. No se detallan en las páginas consultadas otras amenidades de ocio como spa o piscina.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_022">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_023" data-filterable data-entity="HOTEL_004" data-source="official_website" data-status="verified_official_site" data-search="Hotel Delta — Espacios para eventos El hotel ofrece salones para eventos descritos en su propio sitio como adecuados para &#x27;private banquets, breakfasts, tastings or press conferences&#x27;, adaptables &#x27;to the style of any celebration, event or meeting&#x27;. Esta infraestructura de eventos, combinada con la reputación de larga trayectoria del hotel, respalda su uso para actos corporativos y sociales en el centro de Madrid. No se especifica en las páginas consultadas la capacidad exacta de los salones.">
+  <div class="card-head"><span class="id mono">DOC_023</span><span class="name">Hotel Delta — Espacios para eventos</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_004">Hotel Delta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: business</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-delta.example/">https://hotel-delta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El hotel ofrece salones para eventos descritos en su propio sitio como adecuados para &#x27;private banquets, breakfasts, tastings or press conferences&#x27;, adaptables &#x27;to the style of any celebration, event or meeting&#x27;. Esta infraestructura de eventos, combinada con la reputación de larga trayectoria del hotel, respalda su uso para actos corporativos y sociales en el centro de Madrid. No se especifica en las páginas consultadas la capacidad exacta de los salones.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_023">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_024" data-filterable data-entity="HOTEL_004" data-source="official_website" data-status="verified_official_site" data-search="Hotel Delta — Historia y patrimonio El propio material del hotel enfatiza su larga historia y el estatus de protección arquitectónica del edificio como parte del patrimonio de Madrid. Este posicionamiento histórico es un rasgo distintivo de la propiedad, pero tiene una relevancia directa limitada para la decisión práctica de un viajero que busca cercanía a IFEMA o al aeropuerto. Es, en cambio, un argumento relevante para huéspedes interesados en el patrimonio arquitectónico de la ciudad.">
+  <div class="card-head"><span class="id mono">DOC_024</span><span class="name">Hotel Delta — Historia y patrimonio</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_004">Hotel Delta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: hotel_history</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-delta.example/">https://hotel-delta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio material del hotel enfatiza su larga historia y el estatus de protección arquitectónica del edificio como parte del patrimonio de Madrid. Este posicionamiento histórico es un rasgo distintivo de la propiedad, pero tiene una relevancia directa limitada para la decisión práctica de un viajero que busca cercanía a IFEMA o al aeropuerto. Es, en cambio, un argumento relevante para huéspedes interesados en el patrimonio arquitectónico de la ciudad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_024">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_025" data-filterable data-entity="HOTEL_005" data-source="official_website" data-status="verified_official_site" data-search="Hotel Epsilon — Información general Hotel Epsilon ocupa un edificio emblemático de la Plaza de España, descrito en el propio sitio del hotel como &#x27;one of the most iconic buildings in the capital&#x27;. El edificio fue, durante varios años, el edificio de hormigón más alto del mundo. El hotel se posiciona &#x27;in the heart of Madrid&#x27;, con proximidad a puntos de referencia importantes de la ciudad.">
+  <div class="card-head"><span class="id mono">DOC_025</span><span class="name">Hotel Epsilon — Información general</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-epsilon.example/">https://hotel-epsilon.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Epsilon ocupa un edificio emblemático de la Plaza de España, descrito en el propio sitio del hotel como &#x27;one of the most iconic buildings in the capital&#x27;. El edificio fue, durante varios años, el edificio de hormigón más alto del mundo. El hotel se posiciona &#x27;in the heart of Madrid&#x27;, con proximidad a puntos de referencia importantes de la ciudad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_025">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_026" data-filterable data-entity="HOTEL_005" data-source="official_website" data-status="verified_official_site" data-search="Hotel Epsilon — Ubicación La ubicación en Plaza de España sitúa al hotel a poca distancia caminando de varias zonas turísticas y comerciales del centro de Madrid. El entorno cuenta con conexiones de transporte público hacia otras áreas de la ciudad. Los tiempos de traslado exactos al aeropuerto no se especifican en las páginas consultadas para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_026</span><span class="name">Hotel Epsilon — Ubicación</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-epsilon.example/">https://hotel-epsilon.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La ubicación en Plaza de España sitúa al hotel a poca distancia caminando de varias zonas turísticas y comerciales del centro de Madrid. El entorno cuenta con conexiones de transporte público hacia otras áreas de la ciudad. Los tiempos de traslado exactos al aeropuerto no se especifican en las páginas consultadas para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_026">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_027" data-filterable data-entity="HOTEL_005" data-source="official_website" data-status="verified_official_site" data-search="Hotel Epsilon — Habitaciones La propiedad lista nueve categorías de habitación en su propio sitio, desde &#x27;Deluxe&#x27; hasta &#x27;Royal Suite&#x27;, con capacidad de entre dos y cinco huéspedes. Las habitaciones se describen con vistas a la ciudad, y los interiores fueron diseñados por un diseñador español de renombre según el propio material del hotel. Esta variedad de categorías permite adaptar la estancia a distintos tamaños de grupo.">
+  <div class="card-head"><span class="id mono">DOC_027</span><span class="name">Hotel Epsilon — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-epsilon.example/">https://hotel-epsilon.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La propiedad lista nueve categorías de habitación en su propio sitio, desde &#x27;Deluxe&#x27; hasta &#x27;Royal Suite&#x27;, con capacidad de entre dos y cinco huéspedes. Las habitaciones se describen con vistas a la ciudad, y los interiores fueron diseñados por un diseñador español de renombre según el propio material del hotel. Esta variedad de categorías permite adaptar la estancia a distintos tamaños de grupo.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_027">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_028" data-filterable data-entity="HOTEL_005" data-source="official_website" data-status="verified_official_site" data-search="Hotel Epsilon — Instalaciones El propio sitio del hotel lista una piscina climatizada, sauna, una terraza con tumbonas y un gimnasio, además de Wi-Fi gratuito, entre sus instalaciones. El sitio señala también un horario de piscina infantil de 14:00 a 17:00, junto a una categoría general &#x27;For the Whole Family&#x27; usada en varias propiedades del grupo. Estas instalaciones combinan un perfil de bienestar general con un componente familiar acotado en horario.">
+  <div class="card-head"><span class="id mono">DOC_028</span><span class="name">Hotel Epsilon — Instalaciones</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-epsilon.example/">https://hotel-epsilon.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio sitio del hotel lista una piscina climatizada, sauna, una terraza con tumbonas y un gimnasio, además de Wi-Fi gratuito, entre sus instalaciones. El sitio señala también un horario de piscina infantil de 14:00 a 17:00, junto a una categoría general &#x27;For the Whole Family&#x27; usada en varias propiedades del grupo. Estas instalaciones combinan un perfil de bienestar general con un componente familiar acotado en horario.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_028">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_029" data-filterable data-entity="HOTEL_005" data-source="official_website" data-status="verified_official_site" data-search="Hotel Epsilon — Perfil familiar Aunque el propio sitio del hotel enfatiza parejas, spa y experiencias premium más que un posicionamiento familiar explícito, sí lista un horario definido de piscina infantil y una categoría familiar general. Esto convierte a la propiedad en una opción plausible, aunque no primaria, para familias, en comparación con hoteles que sitúan las instalaciones familiares como eje central de su oferta. La combinación de ubicación céntrica y piscina infantil es relevante para familias que visitan Madrid como turistas.">
+  <div class="card-head"><span class="id mono">DOC_029</span><span class="name">Hotel Epsilon — Perfil familiar</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: family</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-epsilon.example/">https://hotel-epsilon.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Aunque el propio sitio del hotel enfatiza parejas, spa y experiencias premium más que un posicionamiento familiar explícito, sí lista un horario definido de piscina infantil y una categoría familiar general. Esto convierte a la propiedad en una opción plausible, aunque no primaria, para familias, en comparación con hoteles que sitúan las instalaciones familiares como eje central de su oferta. La combinación de ubicación céntrica y piscina infantil es relevante para familias que visitan Madrid como turistas.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_029">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_030" data-filterable data-entity="HOTEL_005" data-source="public_directory" data-status="verified_official_site" data-search="Hotel Epsilon — Entorno Plaza de España se encuentra cerca de calles comerciales y de puntos de interés cultural del centro de Madrid, accesibles a pie. Este aspecto tiene una relevancia limitada para un viajero de negocios que elige hotel específicamente por cercanía a IFEMA o al aeropuerto. Puede, en cambio, ser relevante para una familia que combina la estancia con turismo en el centro de la ciudad.">
+  <div class="card-head"><span class="id mono">DOC_030</span><span class="name">Hotel Epsilon — Entorno</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">directorio público</span> <span class="tag">tema: local_attractions</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-epsilon.example/">https://hotel-epsilon.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-locality"><span class="dot"></span>localidad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Plaza de España se encuentra cerca de calles comerciales y de puntos de interés cultural del centro de Madrid, accesibles a pie. Este aspecto tiene una relevancia limitada para un viajero de negocios que elige hotel específicamente por cercanía a IFEMA o al aeropuerto. Puede, en cambio, ser relevante para una familia que combina la estancia con turismo en el centro de la ciudad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_030">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_031" data-filterable data-entity="HOTEL_006" data-source="official_website" data-status="verified_official_site" data-search="Hotel Zeta — Información general Hotel Zeta es una propiedad &#x27;5-Star Grand Luxe&#x27; según su propio sitio, posicionada como &#x27;the epitome of Mediterranean indulgence&#x27;, con vistas hacia Formentera y el casco antiguo de Ibiza. El hotel ha recibido reconocimientos de Condé Nast Traveler, la Guía Michelin (por su restaurante), TripAdvisor y Forbes Travel Guide, según su propio material. Este conjunto de reconocimientos respalda su posicionamiento de lujo dentro de la isla.">
+  <div class="card-head"><span class="id mono">DOC_031</span><span class="name">Hotel Zeta — Información general</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-zeta.example/">https://hotel-zeta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Zeta es una propiedad &#x27;5-Star Grand Luxe&#x27; según su propio sitio, posicionada como &#x27;the epitome of Mediterranean indulgence&#x27;, con vistas hacia Formentera y el casco antiguo de Ibiza. El hotel ha recibido reconocimientos de Condé Nast Traveler, la Guía Michelin (por su restaurante), TripAdvisor y Forbes Travel Guide, según su propio material. Este conjunto de reconocimientos respalda su posicionamiento de lujo dentro de la isla.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_031">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_032" data-filterable data-entity="HOTEL_006" data-source="official_website" data-status="verified_official_site" data-search="Hotel Zeta — Ubicación El hotel se sitúa en el paseo marítimo de Marina Botafoch, en Ibiza ciudad. Esto lo sitúa dentro del núcleo urbano principal de Ibiza, en lugar de en una de las zonas costeras más alejadas o con mayor concentración de vida nocturna de la isla. Los tiempos de traslado exactos al aeropuerto no se especifican en las páginas consultadas para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_032</span><span class="name">Hotel Zeta — Ubicación</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-zeta.example/">https://hotel-zeta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El hotel se sitúa en el paseo marítimo de Marina Botafoch, en Ibiza ciudad. Esto lo sitúa dentro del núcleo urbano principal de Ibiza, en lugar de en una de las zonas costeras más alejadas o con mayor concentración de vida nocturna de la isla. Los tiempos de traslado exactos al aeropuerto no se especifican en las páginas consultadas para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_032">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_033" data-filterable data-entity="HOTEL_006" data-source="official_website" data-status="verified_official_site" data-search="Hotel Zeta — Habitaciones La propiedad lista cuatro categorías de habitación en su propio sitio: Luxury Rooms, Mediterranean Suites, Signature Suites y Gran Suites. Las habitaciones se describen combinando &#x27;contemporary Mediterranean elegance, curated art, and refined interiors&#x27;, con vistas hacia la marina, el mar o el casco antiguo de Ibiza. Esta variedad de categorías está orientada a distintos niveles de lujo dentro de la misma propiedad.">
+  <div class="card-head"><span class="id mono">DOC_033</span><span class="name">Hotel Zeta — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-zeta.example/">https://hotel-zeta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La propiedad lista cuatro categorías de habitación en su propio sitio: Luxury Rooms, Mediterranean Suites, Signature Suites y Gran Suites. Las habitaciones se describen combinando &#x27;contemporary Mediterranean elegance, curated art, and refined interiors&#x27;, con vistas hacia la marina, el mar o el casco antiguo de Ibiza. Esta variedad de categorías está orientada a distintos niveles de lujo dentro de la misma propiedad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_033">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_034" data-filterable data-entity="HOTEL_006" data-source="official_website" data-status="verified_official_site" data-search="Hotel Zeta — Spa y bienestar El propio sitio del hotel indica que su zona de bienestar ocupa más de 1.300 metros cuadrados, incluyendo spa, zona de belleza y gimnasio. El sitio enmarca esto como parte de una experiencia donde &#x27;caring for yourself and unwinding&#x27; forma parte central de la estancia. Esta extensión y variedad de espacios de bienestar es notable dentro del segmento de hoteles de lujo de la isla.">
+  <div class="card-head"><span class="id mono">DOC_034</span><span class="name">Hotel Zeta — Spa y bienestar</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-zeta.example/">https://hotel-zeta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio sitio del hotel indica que su zona de bienestar ocupa más de 1.300 metros cuadrados, incluyendo spa, zona de belleza y gimnasio. El sitio enmarca esto como parte de una experiencia donde &#x27;caring for yourself and unwinding&#x27; forma parte central de la estancia. Esta extensión y variedad de espacios de bienestar es notable dentro del segmento de hoteles de lujo de la isla.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_034">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_035" data-filterable data-entity="HOTEL_006" data-source="official_website" data-status="verified_official_site" data-search="Hotel Zeta — Desconexión y descanso Con una zona de bienestar declarada de más de 1.300 metros cuadrados y un enfoque explícito en el descanso y la &#x27;desconexión&#x27;, el propio material del hotel posiciona el bienestar como parte central de su oferta, más que como una amenidad secundaria. Esto es coherente con un perfil de huésped que busca relajación dentro de Ibiza ciudad, en lugar de las zonas de mayor vida nocturna de la isla. El perfil de huésped &#x27;adults-oriented&#x27; del hotel refuerza este posicionamiento de desconexión.">
+  <div class="card-head"><span class="id mono">DOC_035</span><span class="name">Hotel Zeta — Desconexión y descanso</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: wellness</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-zeta.example/">https://hotel-zeta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Con una zona de bienestar declarada de más de 1.300 metros cuadrados y un enfoque explícito en el descanso y la &#x27;desconexión&#x27;, el propio material del hotel posiciona el bienestar como parte central de su oferta, más que como una amenidad secundaria. Esto es coherente con un perfil de huésped que busca relajación dentro de Ibiza ciudad, en lugar de las zonas de mayor vida nocturna de la isla. El perfil de huésped &#x27;adults-oriented&#x27; del hotel refuerza este posicionamiento de desconexión.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_035">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_036" data-filterable data-entity="HOTEL_006" data-source="official_website" data-status="verified_official_site" data-search="Hotel Zeta — Restauración El restaurante del hotel ha recibido reconocimiento de la Guía Michelin según el propio sitio de la propiedad. Este reconocimiento gastronómico es un rasgo distintivo del hotel dentro del panorama hotelero de Ibiza. Sin embargo, la alta cocina tiene una relevancia directa limitada para la elección de hotel basada en necesidades de negocio, familia o cercanía al aeropuerto.">
+  <div class="card-head"><span class="id mono">DOC_036</span><span class="name">Hotel Zeta — Restauración</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: dining</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-zeta.example/">https://hotel-zeta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El restaurante del hotel ha recibido reconocimiento de la Guía Michelin según el propio sitio de la propiedad. Este reconocimiento gastronómico es un rasgo distintivo del hotel dentro del panorama hotelero de Ibiza. Sin embargo, la alta cocina tiene una relevancia directa limitada para la elección de hotel basada en necesidades de negocio, familia o cercanía al aeropuerto.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_036">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_037" data-filterable data-entity="HOTEL_007" data-source="official_website" data-status="partially_verified" data-search="Hotel Eta — Información general Hotel Eta se ubica en Santa Eulalia del Río, Ibiza, según el propio sitio del hotel. La propiedad se describe a sí misma como situada en &#x27;a peaceful, central setting ideal for exploring the island&#x27;. Su nombre y posicionamiento sitúan el bienestar como eje central de la propuesta del hotel.">
+  <div class="card-head"><span class="id mono">DOC_037</span><span class="name">Hotel Eta — Información general</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_007">Hotel Eta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-eta.example/">https://hotel-eta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Eta se ubica en Santa Eulalia del Río, Ibiza, según el propio sitio del hotel. La propiedad se describe a sí misma como situada en &#x27;a peaceful, central setting ideal for exploring the island&#x27;. Su nombre y posicionamiento sitúan el bienestar como eje central de la propuesta del hotel.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_037">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_038" data-filterable data-entity="HOTEL_007" data-source="official_website" data-status="partially_verified" data-search="Hotel Eta — Ubicación El hotel se sitúa en el paseo marítimo de Santa Eulalia, que el propio sitio describe como &#x27;a charming hotel from which to explore the beautiful beaches&#x27; de la zona. Santa Eulalia está generalmente asociada a un ambiente más tranquilo que otras localidades costeras de Ibiza con mayor concentración de vida nocturna. Los tiempos de traslado exactos al aeropuerto no se especifican en las páginas consultadas para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_038</span><span class="name">Hotel Eta — Ubicación</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_007">Hotel Eta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-eta.example/">https://hotel-eta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-locality"><span class="dot"></span>localidad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El hotel se sitúa en el paseo marítimo de Santa Eulalia, que el propio sitio describe como &#x27;a charming hotel from which to explore the beautiful beaches&#x27; de la zona. Santa Eulalia está generalmente asociada a un ambiente más tranquilo que otras localidades costeras de Ibiza con mayor concentración de vida nocturna. Los tiempos de traslado exactos al aeropuerto no se especifican en las páginas consultadas para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_038">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_039" data-filterable data-entity="HOTEL_007" data-source="official_website" data-status="partially_verified" data-search="Hotel Eta — Habitaciones Los detalles de categorías de habitación no se especifican en las páginas consultadas para este dataset. El posicionamiento general de la propiedad como hotel de bienestar sugiere que las habitaciones se comercializan junto a la propuesta de bienestar, más que como una característica independiente. No se ha verificado de forma independiente el número total de habitaciones.">
+  <div class="card-head"><span class="id mono">DOC_039</span><span class="name">Hotel Eta — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_007">Hotel Eta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-eta.example/">https://hotel-eta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Los detalles de categorías de habitación no se especifican en las páginas consultadas para este dataset. El posicionamiento general de la propiedad como hotel de bienestar sugiere que las habitaciones se comercializan junto a la propuesta de bienestar, más que como una característica independiente. No se ha verificado de forma independiente el número total de habitaciones.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_039">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_040" data-filterable data-entity="HOTEL_007" data-source="official_website" data-status="partially_verified" data-search="Hotel Eta — Spa El propio sitio del hotel confirma la existencia de una sección de bienestar/spa como parte de su oferta. Sin embargo, no se detallan en las páginas consultadas el tamaño del spa, el número de plantas ni la carta de tratamientos. Esta es una limitación de trazabilidad conocida para esta propiedad concreta, señalada explícitamente en el estado de contenido de este documento.">
+  <div class="card-head"><span class="id mono">DOC_040</span><span class="name">Hotel Eta — Spa</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_007">Hotel Eta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-eta.example/">https://hotel-eta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio sitio del hotel confirma la existencia de una sección de bienestar/spa como parte de su oferta. Sin embargo, no se detallan en las páginas consultadas el tamaño del spa, el número de plantas ni la carta de tratamientos. Esta es una limitación de trazabilidad conocida para esta propiedad concreta, señalada explícitamente en el estado de contenido de este documento.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_040">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_041" data-filterable data-entity="HOTEL_007" data-source="official_website" data-status="partially_verified" data-search="Hotel Eta — Desconexión El nombre y el posicionamiento del hotel giran explícitamente en torno al bienestar, y su propia descripción como un entorno &#x27;peaceful&#x27; y &#x27;central&#x27; refuerza una experiencia orientada al descanso más que a la vida nocturna. Esto convierte a la propiedad en una opción plausible para huéspedes que buscan desconexión, aunque los detalles concretos de las instalaciones de spa no se hayan confirmado de forma independiente para este dataset. El perfil de la propiedad contrasta con zonas de Ibiza de mayor actividad nocturna.">
+  <div class="card-head"><span class="id mono">DOC_041</span><span class="name">Hotel Eta — Desconexión</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_007">Hotel Eta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: wellness</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-eta.example/">https://hotel-eta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El nombre y el posicionamiento del hotel giran explícitamente en torno al bienestar, y su propia descripción como un entorno &#x27;peaceful&#x27; y &#x27;central&#x27; refuerza una experiencia orientada al descanso más que a la vida nocturna. Esto convierte a la propiedad en una opción plausible para huéspedes que buscan desconexión, aunque los detalles concretos de las instalaciones de spa no se hayan confirmado de forma independiente para este dataset. El perfil de la propiedad contrasta con zonas de Ibiza de mayor actividad nocturna.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_041">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_042" data-filterable data-entity="HOTEL_007" data-source="public_directory" data-status="partially_verified" data-search="Hotel Eta — Entorno El propio hotel se describe como una base para explorar las playas cercanas a Santa Eulalia. Este aspecto tiene una relevancia limitada para un viajero de negocios cerca de IFEMA o una familia que busca instalaciones infantiles dedicadas. Puede, en cambio, ser relevante para un huésped de ocio que planea explorar la isla más allá del propio hotel.">
+  <div class="card-head"><span class="id mono">DOC_042</span><span class="name">Hotel Eta — Entorno</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_007">Hotel Eta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">directorio público</span> <span class="tag">tema: local_attractions</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-eta.example/">https://hotel-eta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio hotel se describe como una base para explorar las playas cercanas a Santa Eulalia. Este aspecto tiene una relevancia limitada para un viajero de negocios cerca de IFEMA o una familia que busca instalaciones infantiles dedicadas. Puede, en cambio, ser relevante para un huésped de ocio que planea explorar la isla más allá del propio hotel.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_042">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_043" data-filterable data-entity="HOTEL_008" data-source="official_website" data-status="verified_official_site" data-search="Hotel Theta — Información general Hotel Theta se ubica en Talamanca, Ibiza, según el propio sitio del hotel, que describe la propiedad como &#x27;ideally positioned on the shores of Talamanca Bay&#x27; con acceso directo a la playa. Es una propiedad de cinco estrellas dentro de la colección Grupo Theta, con certificación de Small Luxury Hotels (SLH) y reconocimiento de Forbes Travel Guide. Esta doble certificación respalda su posicionamiento de lujo internacional.">
+  <div class="card-head"><span class="id mono">DOC_043</span><span class="name">Hotel Theta — Información general</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_008">Hotel Theta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-theta.example/">https://hotel-theta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Theta se ubica en Talamanca, Ibiza, según el propio sitio del hotel, que describe la propiedad como &#x27;ideally positioned on the shores of Talamanca Bay&#x27; con acceso directo a la playa. Es una propiedad de cinco estrellas dentro de la colección Grupo Theta, con certificación de Small Luxury Hotels (SLH) y reconocimiento de Forbes Travel Guide. Esta doble certificación respalda su posicionamiento de lujo internacional.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_043">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_044" data-filterable data-entity="HOTEL_008" data-source="official_website" data-status="verified_official_site" data-search="Hotel Theta — Ubicación La ubicación en Talamanca Bay sitúa al hotel cerca de Ibiza ciudad, manteniendo a la vez un entorno de playa diferenciado. Los tiempos de traslado exactos al aeropuerto no se especifican en las páginas consultadas para este dataset. Esta cercanía a Ibiza ciudad combinada con primera línea de playa es un rasgo distintivo de la propiedad.">
+  <div class="card-head"><span class="id mono">DOC_044</span><span class="name">Hotel Theta — Ubicación</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_008">Hotel Theta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-theta.example/">https://hotel-theta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La ubicación en Talamanca Bay sitúa al hotel cerca de Ibiza ciudad, manteniendo a la vez un entorno de playa diferenciado. Los tiempos de traslado exactos al aeropuerto no se especifican en las páginas consultadas para este dataset. Esta cercanía a Ibiza ciudad combinada con primera línea de playa es un rasgo distintivo de la propiedad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_044">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_045" data-filterable data-entity="HOTEL_008" data-source="official_website" data-status="verified_official_site" data-search="Hotel Theta — Habitaciones El propio sitio del hotel describe sus &#x27;Rooms &amp; Suites&#x27; con vistas al mar en muchos casos, invitando a los huéspedes a &#x27;enjoy a perfect sunset from the comfort of your room&#x27;. Los nombres y el número exacto de categorías de habitación más allá de esta descripción general no se detallan en las páginas consultadas para este dataset. El enfoque en vistas al atardecer es un argumento recurrente en el material del hotel.">
+  <div class="card-head"><span class="id mono">DOC_045</span><span class="name">Hotel Theta — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_008">Hotel Theta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-theta.example/">https://hotel-theta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio sitio del hotel describe sus &#x27;Rooms &amp; Suites&#x27; con vistas al mar en muchos casos, invitando a los huéspedes a &#x27;enjoy a perfect sunset from the comfort of your room&#x27;. Los nombres y el número exacto de categorías de habitación más allá de esta descripción general no se detallan en las páginas consultadas para este dataset. El enfoque en vistas al atardecer es un argumento recurrente en el material del hotel.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_045">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_046" data-filterable data-entity="HOTEL_008" data-source="official_website" data-status="verified_official_site" data-search="Hotel Theta — Restauración El hotel opera varios espacios gastronómicos según su propio sitio: un restaurante de la marca, otros dos restaurantes y una terraza de playa, descrita con &#x27;creative cocktails ... alongside fresh seafood and delicate sushi rolls&#x27;. Esta variedad de espacios de restauración es un rasgo distintivo de la propiedad dentro de la colección Grupo Theta. No se detallan en las páginas consultadas instalaciones específicas de spa o bienestar.">
+  <div class="card-head"><span class="id mono">DOC_046</span><span class="name">Hotel Theta — Restauración</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_008">Hotel Theta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-theta.example/">https://hotel-theta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El hotel opera varios espacios gastronómicos según su propio sitio: un restaurante de la marca, otros dos restaurantes y una terraza de playa, descrita con &#x27;creative cocktails ... alongside fresh seafood and delicate sushi rolls&#x27;. Esta variedad de espacios de restauración es un rasgo distintivo de la propiedad dentro de la colección Grupo Theta. No se detallan en las páginas consultadas instalaciones específicas de spa o bienestar.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_046">4 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_047" data-filterable data-entity="HOTEL_008" data-source="official_website" data-status="verified_official_site" data-search="Hotel Theta — Estancia en pareja La combinación de un entorno de playa, habitaciones con vistas al mar comercializadas explícitamente en torno al atardecer, y una marca internacional de diseño es en general coherente con una estancia orientada a una ocasión especial en pareja. Esta es una inferencia a partir del posicionamiento declarado de la propiedad, no una afirmación sobre paquetes románticos específicos. El hotel no publica en las páginas consultadas un paquete de pareja concreto.">
+  <div class="card-head"><span class="id mono">DOC_047</span><span class="name">Hotel Theta — Estancia en pareja</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_008">Hotel Theta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: romantic_experience</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-theta.example/">https://hotel-theta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La combinación de un entorno de playa, habitaciones con vistas al mar comercializadas explícitamente en torno al atardecer, y una marca internacional de diseño es en general coherente con una estancia orientada a una ocasión especial en pareja. Esta es una inferencia a partir del posicionamiento declarado de la propiedad, no una afirmación sobre paquetes románticos específicos. El hotel no publica en las páginas consultadas un paquete de pareja concreto.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_047">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_048" data-filterable data-entity="HOTEL_008" data-source="official_website" data-status="verified_official_site" data-search="Hotel Theta — Concepto gastronómico Los múltiples espacios de restauración de Grupo Theta son un rasgo notable de la propiedad según su propio sitio. Aunque distintivo, este aspecto tiene una relevancia directa limitada para las necesidades de negocio, familia o conveniencia de aeropuerto contempladas en este dataset. Es, en cambio, un argumento relevante para huéspedes que priorizan la gastronomía como parte central de su estancia.">
+  <div class="card-head"><span class="id mono">DOC_048</span><span class="name">Hotel Theta — Concepto gastronómico</span>
+    <span class="spacer"></span><span class="badge status-verified_official_site"><span class="dot"></span>verificado en el sitio oficial</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_008">Hotel Theta</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: dining</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-theta.example/">https://hotel-theta.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Los múltiples espacios de restauración de Grupo Theta son un rasgo notable de la propiedad según su propio sitio. Aunque distintivo, este aspecto tiene una relevancia directa limitada para las necesidades de negocio, familia o conveniencia de aeropuerto contempladas en este dataset. Es, en cambio, un argumento relevante para huéspedes que priorizan la gastronomía como parte central de su estancia.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_048">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_049" data-filterable data-entity="HOTEL_009" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Iota — Información general Hotel Iota forma parte del grupo Grupo Iota y se ubica en Playa d&#x27;en Bossa, Ibiza. Se posiciona como una propiedad de formato resort, generalmente orientada a estancias de varios días más que a viajes de negocio cortos. Las propiedades de formato resort de Grupo Iota en su red combinan habitualmente varios edificios de habitaciones en torno a zonas de piscina y ocio compartidas.">
+  <div class="card-head"><span class="id mono">DOC_049</span><span class="name">Hotel Iota — Información general</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_009">Hotel Iota</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-iota.example/">https://hotel-iota.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Iota forma parte del grupo Grupo Iota y se ubica en Playa d&#x27;en Bossa, Ibiza. Se posiciona como una propiedad de formato resort, generalmente orientada a estancias de varios días más que a viajes de negocio cortos. Las propiedades de formato resort de Grupo Iota en su red combinan habitualmente varios edificios de habitaciones en torno a zonas de piscina y ocio compartidas.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_049">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_050" data-filterable data-entity="HOTEL_009" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Iota — Ubicación Playa d&#x27;en Bossa es una de las zonas costeras más urbanizadas de Ibiza, con una alta concentración de hoteles y servicios turísticos. Este posicionamiento favorece el acceso directo a la playa y la infraestructura de ocio en el propio complejo, frente a una ubicación en el centro de Ibiza ciudad. Los tiempos de traslado exactos al aeropuerto no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_050</span><span class="name">Hotel Iota — Ubicación</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_009">Hotel Iota</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-iota.example/">https://hotel-iota.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Playa d&#x27;en Bossa es una de las zonas costeras más urbanizadas de Ibiza, con una alta concentración de hoteles y servicios turísticos. Este posicionamiento favorece el acceso directo a la playa y la infraestructura de ocio en el propio complejo, frente a una ubicación en el centro de Ibiza ciudad. Los tiempos de traslado exactos al aeropuerto no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_050">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_051" data-filterable data-entity="HOTEL_009" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Iota — Habitaciones Como propiedad de formato resort, las habitaciones suelen estar organizadas para dar cabida a familias y grupos, en línea con el porfolio de resorts más amplio de Grupo Iota. No se trata de un formato de hotel urbano de negocio. Los nombres y el número exacto de categorías de habitación de esta propiedad no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_051</span><span class="name">Hotel Iota — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_009">Hotel Iota</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-iota.example/">https://hotel-iota.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Como propiedad de formato resort, las habitaciones suelen estar organizadas para dar cabida a familias y grupos, en línea con el porfolio de resorts más amplio de Grupo Iota. No se trata de un formato de hotel urbano de negocio. Los nombres y el número exacto de categorías de habitación de esta propiedad no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_051">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_052" data-filterable data-entity="HOTEL_009" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Iota — Instalaciones Las propiedades de formato resort de este segmento suelen incluir varias piscinas, una zona infantil y opciones de restauración en régimen de todo incluido o media pensión. Estas instalaciones están generalmente diseñadas para estancias largas con toda la familia dentro del propio complejo. Las instalaciones exactas de esta propiedad no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_052</span><span class="name">Hotel Iota — Instalaciones</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_009">Hotel Iota</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-iota.example/">https://hotel-iota.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-format"><span class="dot"></span>formato</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Las propiedades de formato resort de este segmento suelen incluir varias piscinas, una zona infantil y opciones de restauración en régimen de todo incluido o media pensión. Estas instalaciones están generalmente diseñadas para estancias largas con toda la familia dentro del propio complejo. Las instalaciones exactas de esta propiedad no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_052">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_053" data-filterable data-entity="HOTEL_009" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Iota — Perfil familiar Los hoteles de formato resort de Grupo Iota se posicionan habitualmente en torno al viaje familiar, incluyendo generalmente actividades infantiles supervisadas y zonas de piscina orientadas a familias como parte de la infraestructura del resort. Esto es coherente con el formato general de resort y spa de la propiedad, aunque los detalles concretos de programación infantil de este hotel no se han verificado de forma independiente. El perfil familiar es consistente con la marca en su conjunto, no solo con esta propiedad.">
+  <div class="card-head"><span class="id mono">DOC_053</span><span class="name">Hotel Iota — Perfil familiar</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_009">Hotel Iota</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: family</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-iota.example/">https://hotel-iota.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-format"><span class="dot"></span>formato</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Los hoteles de formato resort de Grupo Iota se posicionan habitualmente en torno al viaje familiar, incluyendo generalmente actividades infantiles supervisadas y zonas de piscina orientadas a familias como parte de la infraestructura del resort. Esto es coherente con el formato general de resort y spa de la propiedad, aunque los detalles concretos de programación infantil de este hotel no se han verificado de forma independiente. El perfil familiar es consistente con la marca en su conjunto, no solo con esta propiedad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_053">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_054" data-filterable data-entity="HOTEL_009" data-source="other_public_source" data-status="public_knowledge_conservative" data-search="Hotel Iota — Restauración Los hoteles de formato resort de este tipo suelen ofrecer restauración tipo buffet o multi-restaurante incluida como parte de la estancia. Este aspecto es generalmente una característica de conveniencia del formato resort, más que un diferenciador relevante para necesidades de negocio o escapada romántica. Las opciones concretas de restauración de esta propiedad no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_054</span><span class="name">Hotel Iota — Restauración</span>
+    <span class="spacer"></span><span class="badge status-public_knowledge_conservative"><span class="dot"></span>conocimiento público, conservador</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_009">Hotel Iota</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">otra fuente pública</span> <span class="tag">tema: dining</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-iota.example/">https://hotel-iota.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Los hoteles de formato resort de este tipo suelen ofrecer restauración tipo buffet o multi-restaurante incluida como parte de la estancia. Este aspecto es generalmente una característica de conveniencia del formato resort, más que un diferenciador relevante para necesidades de negocio o escapada romántica. Las opciones concretas de restauración de esta propiedad no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_054">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_055" data-filterable data-entity="HOTEL_010" data-source="official_website" data-status="partially_verified" data-search="Hotel Lambda — Información general Hotel Lambda forma parte de la marca Grupo Lambda y se ubica en Playa d&#x27;en Bossa, Ibiza. El propio sitio de la marca describe su posicionamiento en torno a la música, afirmando que &#x27;music is a force — a kinetic spirit that&#x27;s ageless and electric&#x27;, y enmarca sus propiedades como &#x27;destinations where anything is possible&#x27;. Este posicionamiento de marca es coherente en todas las propiedades Grupo Lambda, no solo en la de Ibiza.">
+  <div class="card-head"><span class="id mono">DOC_055</span><span class="name">Hotel Lambda — Información general</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: general_info</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-lambda.example/">https://hotel-lambda.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-brand"><span class="dot"></span>marca</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Hotel Lambda forma parte de la marca Grupo Lambda y se ubica en Playa d&#x27;en Bossa, Ibiza. El propio sitio de la marca describe su posicionamiento en torno a la música, afirmando que &#x27;music is a force — a kinetic spirit that&#x27;s ageless and electric&#x27;, y enmarca sus propiedades como &#x27;destinations where anything is possible&#x27;. Este posicionamiento de marca es coherente en todas las propiedades Grupo Lambda, no solo en la de Ibiza.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_055">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_056" data-filterable data-entity="HOTEL_010" data-source="official_website" data-status="partially_verified" data-search="Hotel Lambda — Ubicación Playa d&#x27;en Bossa es una de las zonas costeras de Ibiza con mayor concentración de vida nocturna y ocio. Esta ubicación es central para el posicionamiento de marca orientado al entretenimiento, en contraste con zonas más tranquilas de la isla. Los tiempos de traslado exactos al aeropuerto no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_056</span><span class="name">Hotel Lambda — Ubicación</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: location_transport</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-lambda.example/">https://hotel-lambda.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-locality"><span class="dot"></span>localidad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Playa d&#x27;en Bossa es una de las zonas costeras de Ibiza con mayor concentración de vida nocturna y ocio. Esta ubicación es central para el posicionamiento de marca orientado al entretenimiento, en contraste con zonas más tranquilas de la isla. Los tiempos de traslado exactos al aeropuerto no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_056">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_057" data-filterable data-entity="HOTEL_010" data-source="official_website" data-status="partially_verified" data-search="Hotel Lambda — Habitaciones Los detalles de categorías de habitación de esta propiedad no se especifican en las páginas consultadas para este dataset. La marca Grupo Lambda organiza generalmente sus habitaciones en torno a un concepto de diseño temático musical en sus distintas propiedades. No se ha verificado de forma independiente el número total de habitaciones de esta propiedad.">
+  <div class="card-head"><span class="id mono">DOC_057</span><span class="name">Hotel Lambda — Habitaciones</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: rooms_accommodation</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-lambda.example/">https://hotel-lambda.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">Los detalles de categorías de habitación de esta propiedad no se especifican en las páginas consultadas para este dataset. La marca Grupo Lambda organiza generalmente sus habitaciones en torno a un concepto de diseño temático musical en sus distintas propiedades. No se ha verificado de forma independiente el número total de habitaciones de esta propiedad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_057">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_058" data-filterable data-entity="HOTEL_010" data-source="official_website" data-status="partially_verified" data-search="Hotel Lambda — Ocio y vida nocturna El propio sitio de la marca hace referencia a &#x27;hotel club-crawls&#x27; y a una sección de &#x27;Bars &amp; Nightlife&#x27; en su navegación, coherente con un conjunto de amenidades orientado al entretenimiento. Esta orientación hacia el ocio nocturno es el principal diferenciador de marca frente a hoteles orientados al descanso. Las instalaciones específicas de esta propiedad concreta no se han verificado de forma independiente para este dataset.">
+  <div class="card-head"><span class="id mono">DOC_058</span><span class="name">Hotel Lambda — Ocio y vida nocturna</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: amenities_facilities</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-lambda.example/">https://hotel-lambda.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-brand"><span class="dot"></span>marca</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio sitio de la marca hace referencia a &#x27;hotel club-crawls&#x27; y a una sección de &#x27;Bars &amp; Nightlife&#x27; en su navegación, coherente con un conjunto de amenidades orientado al entretenimiento. Esta orientación hacia el ocio nocturno es el principal diferenciador de marca frente a hoteles orientados al descanso. Las instalaciones específicas de esta propiedad concreta no se han verificado de forma independiente para este dataset.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_058">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_059" data-filterable data-entity="HOTEL_010" data-source="official_website" data-status="partially_verified" data-search="Hotel Lambda — Programación familiar El propio sitio de la marca hace referencia a &#x27;Family Programming&#x27; y a clubes infantiles (&#x27;kids-only clubs&#x27;) como parte de su oferta, junto a su posicionamiento principal de música y vida nocturna. Esto sugiere que la propiedad no es exclusivamente para adultos, aunque su comunicación principal enfatiza el entretenimiento por encima del viaje familiar. La página consultada no confirmó las condiciones de acceso a piscina específicas de esta propiedad.">
+  <div class="card-head"><span class="id mono">DOC_059</span><span class="name">Hotel Lambda — Programación familiar</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: family</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-lambda.example/">https://hotel-lambda.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="badge scope-brand"><span class="dot"></span>marca</span><span class="badge scope-property"><span class="dot"></span>propiedad</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">El propio sitio de la marca hace referencia a &#x27;Family Programming&#x27; y a clubes infantiles (&#x27;kids-only clubs&#x27;) como parte de su oferta, junto a su posicionamiento principal de música y vida nocturna. Esto sugiere que la propiedad no es exclusivamente para adultos, aunque su comunicación principal enfatiza el entretenimiento por encima del viaje familiar. La página consultada no confirmó las condiciones de acceso a piscina específicas de esta propiedad.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_059">3 chunks →</a></span></div>
+</div>
+
+<div class="card" id="DOC_060" data-filterable data-entity="HOTEL_010" data-source="official_website" data-status="partially_verified" data-search="Hotel Lambda — Identidad de marca La identidad de la marca se centra en la cultura musical y el entretenimiento como concepto de estilo de vida, más que en necesidades funcionales de viaje como reuniones de negocio o logística de aeropuerto. Este aspecto es un rasgo definitorio de la propiedad, pero tiene una relevancia limitada para un viajero que la evalúa por necesidades de negocio, conveniencia de aeropuerto o relajación silenciosa específicamente. Es, en cambio, el argumento principal para huéspedes que buscan entretenimiento como parte central de la estancia.">
+  <div class="card-head"><span class="id mono">DOC_060</span><span class="name">Hotel Lambda — Identidad de marca</span>
+    <span class="spacer"></span><span class="badge status-partially_verified"><span class="dot"></span>parcialmente verificado</span>
+  </div>
+  <div class="fieldrow"><span class="k">Entidad</span><span class="v"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span></div>
+  <div class="fieldrow"><span class="k">Fuente</span><span class="v"><span class="tag">sitio oficial</span> <span class="tag">tema: brand_identity</span></span></div>
+  <div class="fieldrow"><span class="k">URL</span><span class="v"><a href="https://hotel-lambda.example/">https://hotel-lambda.example/</a></span></div>
+  <div class="fieldrow"><span class="k">Alcance(s) de evidencia</span><span class="v"><span class="tag">sin anotaciones de evidencia en los chunks de este documento</span> <span style="color:var(--ink-faint);font-size:12px">(calculado a partir de las anotaciones de evidencia de los chunks de este documento — no es un campo propio del documento)</span></span></div>
+  <div class="body-text">La identidad de la marca se centra en la cultura musical y el entretenimiento como concepto de estilo de vida, más que en necesidades funcionales de viaje como reuniones de negocio o logística de aeropuerto. Este aspecto es un rasgo definitorio de la propiedad, pero tiene una relevancia limitada para un viajero que la evalúa por necesidades de negocio, conveniencia de aeropuerto o relajación silenciosa específicamente. Es, en cambio, el argumento principal para huéspedes que buscan entretenimiento como parte central de la estancia.</div>
+  <div class="fieldrow"><span class="k">Chunks</span><span class="v"><a href="chunks.html?document=DOC_060">3 chunks →</a></span></div>
+</div>
+</div>
+<footer class="sitefoot">Generado por src/research/build.py a partir de data/*.jsonl — dataset hospitality_es_hotels@0.3.2. No es una vista en vivo: vuelve a ejecutar <code>python -m research.build</code> tras cambiar el dataset.</footer>
+</main>
+</div>
+<script>
+/* AI Search Diagnostic Lab — Research Interface
+   Generic, dependency-free client-side filter/search + cross-page
+   deep-linking. Hand-written (not generated) — used by chunks.html,
+   evidence.html, documents.html, relevance.html.
+
+   Convention:
+   - A filter control (input[type=search] or select) carries
+     data-filter="<key>".
+   - A filterable item carries data-filterable and, for each key it
+     can be filtered on, data-<key>="<value>" (lowercased). A value can
+     be a "|"-joined list (e.g. data-evidence-type="evidence|claim")
+     when an item legitimately has more than one — e.g. a chunk with
+     several evidence annotations of different types — and it matches
+     the filter if ANY of the piped values equals the selected one.
+   - A free-text search control uses data-filter="q" and matches
+     against the item's data-search attribute (or its text content
+     if data-search is absent).
+   - On load, query-string params (?entity=HOTEL_001) pre-fill any
+     control whose data-filter matches the param name, so other pages
+     can deep-link straight into a filtered view.
+   - The URL is kept in sync via replaceState so a filtered view can
+     be bookmarked/shared even though this is a static site. */
+(function () {
+  "use strict";
+
+  function normalize(v) {
+    return (v || "").toString().trim().toLowerCase();
+  }
+
+  function initFilterGroup(root) {
+    var controls = Array.prototype.slice.call(root.querySelectorAll("[data-filter]"));
+    var items = Array.prototype.slice.call(root.querySelectorAll("[data-filterable]"));
+    var countEl = root.querySelector("[data-filter-count]");
+    if (!controls.length || !items.length) return;
+
+    var params = new URLSearchParams(window.location.search);
+    controls.forEach(function (ctrl) {
+      var key = ctrl.getAttribute("data-filter");
+      if (params.has(key)) {
+        ctrl.value = params.get(key);
+      }
+    });
+
+    function apply() {
+      var state = {};
+      controls.forEach(function (ctrl) {
+        var key = ctrl.getAttribute("data-filter");
+        var val = normalize(ctrl.value);
+        if (val) state[key] = val;
+      });
+
+      var shown = 0;
+      items.forEach(function (item) {
+        var visible = true;
+        for (var key in state) {
+          if (key === "q") {
+            var haystack = normalize(item.getAttribute("data-search") || item.textContent);
+            if (haystack.indexOf(state.q) === -1) { visible = false; break; }
+          } else {
+            var raw = item.getAttribute("data-" + key) || "";
+            var tokens = normalize(raw).split("|");
+            if (tokens.indexOf(state[key]) === -1) { visible = false; break; }
+          }
+        }
+        item.hidden = !visible;
+        if (visible) shown++;
+      });
+
+      if (countEl) countEl.textContent = shown + " / " + items.length;
+
+      var qs = new URLSearchParams();
+      for (var k in state) qs.set(k, state[k]);
+      var newUrl = window.location.pathname + (qs.toString() ? "?" + qs.toString() : "");
+      window.history.replaceState(null, "", newUrl);
+    }
+
+    controls.forEach(function (ctrl) {
+      var evt = ctrl.tagName === "SELECT" ? "change" : "input";
+      ctrl.addEventListener(evt, apply);
+    });
+
+    var resetBtn = root.querySelector("[data-filter-reset]");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        controls.forEach(function (ctrl) { ctrl.value = ""; });
+        apply();
+      });
+    }
+
+    apply();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.slice.call(document.querySelectorAll("[data-filter-group]")).forEach(initFilterGroup);
+  });
+})();
+
+</script>
+</body>
+</html>

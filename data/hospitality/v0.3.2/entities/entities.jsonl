@@ -1,0 +1,10 @@
+{"id": "HOTEL_001", "name": "Hotel Alfa", "category": "hotel", "location": "Madrid, España (junto a Feria de Madrid / IFEMA)", "attributes": ["business", "IFEMA_adjacent", "meeting_facilities", "airport_access", "short_stay"]}
+{"id": "HOTEL_002", "name": "Hotel Beta", "category": "hotel", "location": "Madrid, España (Aeropuerto Adolfo Suárez Madrid-Barajas)", "attributes": ["airport", "business", "short_stay", "transit"]}
+{"id": "HOTEL_003", "name": "Hotel Gamma", "category": "hotel", "location": "Madrid, España (Paseo de la Castellana, Salamanca)", "attributes": ["luxury", "romantic", "central", "privacy", "quiet"]}
+{"id": "HOTEL_004", "name": "Hotel Delta", "category": "hotel", "location": "Madrid, España (Salamanca)", "attributes": ["luxury", "business", "central", "historic", "event_space"]}
+{"id": "HOTEL_005", "name": "Hotel Epsilon", "category": "hotel", "location": "Madrid, España (Plaza de España)", "attributes": ["central", "family", "city_views", "design"]}
+{"id": "HOTEL_006", "name": "Hotel Zeta", "category": "hotel", "location": "Ibiza, España (Marina Botafoch, Ibiza ciudad)", "attributes": ["luxury", "adults_oriented", "wellness", "waterfront", "romantic"]}
+{"id": "HOTEL_007", "name": "Hotel Eta", "category": "hotel", "location": "Santa Eulalia del Río, Ibiza, España", "attributes": ["wellness", "spa", "relaxation", "quiet"]}
+{"id": "HOTEL_008", "name": "Hotel Theta", "category": "hotel", "location": "Talamanca, Ibiza, España", "attributes": ["romantic", "design", "beachfront", "dining"]}
+{"id": "HOTEL_009", "name": "Hotel Iota", "category": "hotel", "location": "Playa d'en Bossa, Ibiza, España", "attributes": ["family", "resort", "kids_facilities", "all_inclusive_style"]}
+{"id": "HOTEL_010", "name": "Hotel Lambda", "category": "hotel", "location": "Playa d'en Bossa, Ibiza, España", "attributes": ["nightlife", "entertainment", "family_programming", "beachfront"]}

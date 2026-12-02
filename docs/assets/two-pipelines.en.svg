@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="Black box vs glass box: two pipelines that are never confused" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Black box vs glass box: two pipelines that are never confused</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6472"/></marker></defs>
+<rect width="960" height="440" rx="12" fill="#ffffff"/>
+<text x="30" y="30" font-size="15" font-weight="700" fill="#1a202c" text-anchor="start" dominant-baseline="central">Black box vs glass box: two pipelines that are never confused</text>
+<text x="30" y="68" font-size="12.5" font-weight="600" fill="#4a5568" text-anchor="start" dominant-baseline="central">A · A real answer engine (ChatGPT, Gemini, Perplexity…) — a black box</text>
+<text x="30" y="244" font-size="12.5" font-weight="600" fill="#2b6cb0" text-anchor="start" dominant-baseline="central">B · glassbox-ai-search — a controlled pipeline where every step is observable</text>
+<rect x="30" y="92" width="116" height="74" rx="8" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+<text x="88.0" y="121.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Information</text>
+<text x="88.0" y="137.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">need</text>
+<rect x="160" y="92" width="116" height="74" rx="8" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+<text x="218.0" y="129.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Query</text>
+<rect x="290" y="92" width="376" height="74" rx="8" fill="#111827" stroke="#000000" stroke-width="1.5"/>
+<text x="478.0" y="113.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">BLACK BOX — not observable</text>
+<text x="478.0" y="129.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">index · embeddings · query rewriting · chunking</text>
+<text x="478.0" y="145.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">retrieval · ranking · context · generation</text>
+<rect x="680" y="92" width="116" height="74" rx="8" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+<text x="738.0" y="129.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Answer</text>
+<rect x="810" y="92" width="116" height="74" rx="8" fill="#b7791f" stroke="#7c5212" stroke-width="1.5"/>
+<text x="868.0" y="113.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Mention · citation</text>
+<text x="868.0" y="129.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">recommendation</text>
+<text x="868.0" y="145.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">(observable)</text>
+<polyline points="146,129.0 158,129.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="276,129.0 288,129.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="666,129.0 678,129.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="796,129.0 808,129.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="30" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="88.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Information</text>
+<text x="88.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">need</text>
+<polyline points="146,305.0 158,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="160" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="218.0" y="305.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Query</text>
+<polyline points="276,305.0 288,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="290" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="348.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Controlled</text>
+<text x="348.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">corpus</text>
+<polyline points="406,305.0 418,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="420" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="478.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Ground-truth</text>
+<text x="478.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">evidence</text>
+<polyline points="536,305.0 548,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="550" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="608.0" y="289.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Controlled</text>
+<text x="608.0" y="305.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">retrieval</text>
+<text x="608.0" y="321.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">LEX-1 · DEN-1 · HYB-1</text>
+<polyline points="666,305.0 678,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="680" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="738.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Controlled</text>
+<text x="738.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">ranking</text>
+<polyline points="796,305.0 808,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="810" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="868.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Evaluation</text>
+<text x="868.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">metrics</text>
+<polyline points="218.0,166 218.0,266" fill="none" stroke="#5a6472" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="226.0" y="217.0" font-size="11.5" font-weight="400" fill="#4a5568" text-anchor="start" dominant-baseline="central" font-style="italic">same input</text>
+<polyline points="868.0,166 868.0,266" fill="none" stroke="#5a6472" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<polyline points="868.0,268 868.0,168" fill="none" stroke="#5a6472" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="860.0" y="217.0" font-size="11.5" font-weight="400" fill="#4a5568" text-anchor="end" dominant-baseline="central" font-style="italic">pre-registered comparison</text>
+<text x="30" y="384" font-size="12" font-weight="400" fill="#1a202c" text-anchor="start" dominant-baseline="central">Only two links exist between A and B: the same information need/query, and a comparison under pre-registered conditions.</text>
+<text x="30" y="408" font-size="12" font-weight="600" fill="#1a202c" text-anchor="start" dominant-baseline="central">Nothing measured in B is ever presented as a fact about the inside of A.</text>
+</svg>

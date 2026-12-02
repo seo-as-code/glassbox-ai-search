@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiquetas de relevancia — AI Search Diagnostic Lab</title>
+<style>
+/* AI Search Diagnostic Lab — Research Interface
+   Static, dependency-free stylesheet. Generated pages link this file;
+   it is hand-written (the one part of research/ that is NOT
+   generated from data) — see src/research/build.py. */
+
+:root {
+  --paper: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f1ee;
+  --ink: #1b1e1c;
+  --ink-muted: #565b57;
+  --ink-faint: #83887f;
+  --rule: #dcdfd8;
+  --rule-strong: #c1c6bc;
+  --accent: #0f6b5c;
+  --accent-soft: #e3efe9;
+  --warn: #9a6a13;
+  --warn-soft: #f7eed9;
+  --crit: #a3352b;
+  --crit-soft: #f8e6e3;
+  --muted-badge: #5a5f6b;
+  --muted-badge-soft: #eceef2;
+  --link: #0f6b5c;
+  --code-bg: #eef0ec;
+  --shadow: 0 1px 2px rgba(20, 24, 20, .06), 0 4px 14px -8px rgba(20, 24, 20, .18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14171a;
+    --surface: #1b1f22;
+    --surface-2: #21262a;
+    --ink: #e7e9e4;
+    --ink-muted: #a9aea6;
+    --ink-faint: #767c74;
+    --rule: #2c3236;
+    --rule-strong: #3a4146;
+    --accent: #52b8a1;
+    --accent-soft: #16302a;
+    --warn: #d9a94a;
+    --warn-soft: #332a15;
+    --crit: #e08579;
+    --crit-soft: #332019;
+    --muted-badge: #a7acb8;
+    --muted-badge-soft: #262a30;
+    --link: #52b8a1;
+    --code-bg: #20262a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  }
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+code, .mono, .id { font-family: "SF Mono", "Cascadia Code", Consolas, "Courier New", monospace; }
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---- shell / nav ---- */
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+@media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
+
+nav.sitenav {
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  padding: 20px 14px;
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+}
+@media (max-width: 860px) { nav.sitenav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); } }
+nav.sitenav .brand { font-weight: 700; font-size: 14.5px; margin-bottom: 2px; }
+nav.sitenav .brand-sub { font-family: monospace; font-size: 11px; color: var(--ink-faint); margin-bottom: 16px; }
+nav.sitenav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+nav.sitenav li a {
+  display: block; padding: 7px 9px; border-radius: 5px; color: var(--ink-muted); font-size: 13.5px;
+}
+nav.sitenav li a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+nav.sitenav li a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav.sitenav .navgroup-label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint);
+  margin: 16px 0 4px; padding: 0 9px;
+}
+nav.sitenav .navgroup-label:first-of-type { margin-top: 4px; }
+
+main.content { padding: 32px 40px 80px; max-width: 1180px; }
+@media (max-width: 640px) { main.content { padding: 20px 16px 60px; } }
+
+header.pagehead { margin-bottom: 26px; border-bottom: 1px solid var(--rule-strong); padding-bottom: 16px; }
+header.pagehead h1 { font-size: 26px; margin: 0 0 6px; }
+header.pagehead .lede { color: var(--ink-muted); max-width: 74ch; margin: 0; font-size: 15px; }
+header.pagehead .crumbs { font-family: monospace; font-size: 11.5px; color: var(--ink-faint); margin-bottom: 8px; }
+
+h2 { font-size: 19px; margin: 34px 0 12px; }
+h2:first-of-type { margin-top: 0; }
+h3 { font-size: 15.5px; margin: 20px 0 8px; }
+p { max-width: 76ch; }
+
+/* ---- status / phase callouts ---- */
+.callout { border-left: 3px solid var(--rule-strong); background: var(--surface-2); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; font-size: 15px; color: var(--ink-muted); }
+.callout.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--ink); }
+.callout.not-implemented { border-color: var(--ink-faint); background: var(--surface-2); font-style: italic; }
+
+/* ---- badges ---- */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; font-family: monospace; font-size: 10.5px;
+  letter-spacing: .03em; text-transform: uppercase; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+  border: 1px solid currentColor; white-space: nowrap; line-height: 1.6;
+}
+.badge .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge.type-evidence { color: var(--accent); background: var(--accent-soft); }
+.badge.type-claim { color: var(--warn); background: var(--warn-soft); }
+.badge.type-inference { color: #4a5fc1; background: #e6e9fb; }
+.badge.type-noise { color: var(--muted-badge); background: var(--muted-badge-soft); }
+@media (prefers-color-scheme: dark) { .badge.type-inference { color: #9aa7f5; background: #1d2140; } }
+.badge.scope-property { color: var(--accent); background: var(--accent-soft); }
+.badge.scope-brand { color: #8a4fae; background: #f1e6f7; }
+.badge.scope-format { color: var(--warn); background: var(--warn-soft); }
+.badge.scope-locality { color: var(--muted-badge); background: var(--muted-badge-soft); }
+@media (prefers-color-scheme: dark) { .badge.scope-brand { color: #cb9bea; background: #2c1d37; } }
+.badge.pol-exists { color: var(--accent); }
+.badge.pol-absent { color: var(--crit); }
+.badge.pol-typical { color: var(--warn); }
+.badge.str-high { color: var(--accent); }
+.badge.str-medium { color: var(--warn); }
+.badge.str-low { color: var(--muted-badge); }
+.badge.rel-high { color: var(--accent); }
+.badge.rel-medium { color: var(--warn); }
+.badge.rel-low, .badge.rel-none { color: var(--muted-badge); }
+.badge.status-verified_official_site { color: var(--accent); }
+.badge.status-partially_verified { color: var(--warn); }
+.badge.status-public_knowledge_conservative { color: var(--crit); }
+.badge.cov-covered { color: var(--accent); background: var(--accent-soft); }
+.badge.cov-partially_covered { color: var(--warn); background: var(--warn-soft); }
+.badge.cov-not_covered { color: var(--crit); background: var(--crit-soft); }
+.tag { font-family: monospace; font-size: 11px; color: var(--ink-muted); background: var(--surface-2); border: 1px solid var(--rule); padding: 1px 7px; border-radius: 4px; display: inline-block; }
+
+/* ---- cards / lists ---- */
+.card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px;
+  box-shadow: var(--shadow); margin-bottom: 14px; scroll-margin-top: 84px;
+}
+.card > .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.card > .card-head .name { font-weight: 700; font-size: 15.5px; }
+.card > .card-head .spacer { margin-left: auto; }
+.card .fieldrow { display: flex; gap: 8px; margin: 4px 0; font-size: 15px; }
+.card .fieldrow .k { color: var(--ink-faint); min-width: 108px; flex: none; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.card .fieldrow .v { color: var(--ink); }
+.card .body-text { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
+.card .body-text.chunk-text { font-size: 16px; line-height: 1.6; }
+.card details.nested { margin-top: 8px; }
+.card details.nested > summary { cursor: pointer; font-size: 13px; color: var(--ink-muted); padding: 4px 0; }
+.card .rationale { font-size: 15px; color: var(--ink-muted); font-style: italic; margin-top: 6px; }
+.mini-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mini-list li { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; background: var(--surface-2); font-size: 15px; }
+
+/* ---- filter bar ---- */
+.filterbar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: end; background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; position: sticky; top: 0; z-index: 5; box-shadow: var(--shadow);
+}
+.filterbar .field { display: flex; flex-direction: column; gap: 3px; }
+.filterbar label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+.filterbar input[type="search"], .filterbar select {
+  font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--paper); color: var(--ink); min-width: 130px;
+}
+.filterbar input[type="search"] { min-width: 220px; }
+.filterbar .count { margin-left: auto; font-size: 12.5px; color: var(--ink-muted); align-self: center; font-family: monospace; }
+.filterbar button.reset {
+  font: inherit; font-size: 12.5px; padding: 6px 10px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--surface-2); color: var(--ink-muted); cursor: pointer;
+}
+.filterbar button.reset:hover { color: var(--ink); }
+[data-filterable][hidden] { display: none !important; }
+
+/* ---- tables ---- */
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; margin: 10px 0 20px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+thead th { position: sticky; top: 0; background: var(--surface-2); text-align: left; padding: 9px 11px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); border-bottom: 1px solid var(--rule-strong); }
+tbody td { padding: 9px 11px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface-2); }
+
+/* ---- stat tiles ---- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 16px 0 26px; }
+.stat-tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; box-shadow: var(--shadow); }
+.stat-tile .num { font-family: monospace; font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-tile .label { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; }
+.stat-tile a { color: inherit; display: block; }
+.stat-tile a:hover { text-decoration: none; }
+.stat-tile a:hover .num { text-decoration: underline; }
+
+/* ---- pipeline diagram ---- */
+.pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.pipeline .step { border: 1px solid var(--rule-strong); border-radius: 6px; padding: 8px 12px; font-size: 15px; background: var(--surface); }
+.pipeline .step.done { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.pipeline .step.future { color: var(--ink-faint); border-style: dashed; }
+.pipeline .arrow { color: var(--ink-faint); }
+
+/* ---- provenance chain ---- */
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: monospace; font-size: 12.5px; margin: 10px 0; }
+.chain .node { border: 1px solid var(--rule-strong); border-radius: 5px; padding: 5px 9px; background: var(--surface); }
+.chain .arrow { color: var(--ink-faint); }
+
+/* ---- taxonomy grid (fact/observation/evidence/...) ---- */
+.taxo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+.taxo-item { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; background: var(--surface); }
+.taxo-item .term { font-family: monospace; font-weight: 700; font-size: 12.5px; text-transform: uppercase; color: var(--accent); }
+.taxo-item p { margin: 6px 0 0; font-size: 15px; color: var(--ink-muted); }
+
+footer.sitefoot { border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 16px; font-size: 12px; color: var(--ink-faint); font-family: monospace; }
+
+.hierarchy { margin: 10px 0 18px; }
+.hierarchy .need { font-weight: 700; margin-bottom: 4px; }
+.hierarchy .outcome { color: var(--ink-faint); font-style: italic; font-size: 15px; margin: 2px 0 10px; }
+.hierarchy ul.dims { list-style: none; margin: 0; padding-left: 4px; display: flex; flex-direction: column; gap: 10px; }
+.hierarchy ul.dims > li { border-left: 2px solid var(--accent); padding-left: 12px; }
+.hierarchy ul.dims .dimname { font-family: monospace; font-weight: 600; }
+.hierarchy ul.crit { list-style: none; margin: 4px 0 0; padding: 0; }
+.hierarchy ul.crit li { font-size: 14px; color: var(--ink-muted); padding: 2px 0 2px 14px; position: relative; }
+.hierarchy ul.crit li::before { content: "└"; position: absolute; left: 0; color: var(--ink-faint); }
+
+.gap-flag { color: var(--crit); font-weight: 600; font-size: 12px; }
+
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="sitenav"><div class="brand">AI Search Diagnostic Lab</div><div class="brand-sub">dataset hospitality_es_hotels@0.3.2 · CONGELADO · interfaz de investigación</div><ul><div class="navgroup-label">Visión general</div><li><a href="index.html" class="">Panel</a></li><li><a href="methodology.html" class="">Metodología</a></li><li><a href="audit.html" class="">Auditoría del dataset</a></li><div class="navgroup-label">Corpus</div><li><a href="information-needs.html" class="">Necesidades de información</a></li><li><a href="queries.html" class="">Consultas</a></li><li><a href="entities.html" class="">Entidades</a></li><li><a href="documents.html" class="">Documentos</a></li><li><a href="chunks.html" class="">Chunks</a></li><div class="navgroup-label">Ground truth</div><li><a href="evidence.html" class="">Anotaciones de evidencia</a></li><li><a href="relevance.html" class="active">Etiquetas de relevancia</a></li><div class="navgroup-label">Más allá de la Fase 1</div><li><a href="experiments.html" class="">Experimentos</a></li><li><a href="results.html" class="">Resultados</a></li><li><a href="reproducibility.html" class="">Reproducibilidad</a></li></ul></nav>
+<main class="content">
+<header class="pagehead">
+
+<h1>Etiquetas de relevancia</h1>
+<p class="lede">50 puntuaciones de adecuación entidad × Necesidad de Información (0–3), cada una explícitamente un derived_label, no un hecho extraído.</p>
+</header>
+
+<p class="callout">Estas etiquetas representan la adecuación de una entidad respecto a una Information Need. No constituyen por sí solas ground truth suficiente para evaluar Retrieval — para eso existe la capa de <a href="evidence.html">Anotaciones de evidencia</a>, a nivel de chunk. Ver <code>docs/methodology.md</code>, "Suitability vs. retrieval-relevance ground truth". Estas 50 etiquetas no se han modificado desde su creación en la v0.2.0.</p>
+<div data-filter-group>
+<div class="filterbar" data-filter-group><div class="field"><label for="f-q">Buscar justificación</label><input type="search" id="f-q" data-filter="q" placeholder="Buscar…"></div><div class="field"><label for="f-entity">Entidad</label><select id="f-entity" data-filter="entity"><option value="">Todos</option><option value="HOTEL_001">HOTEL_001 — Hotel Alfa</option><option value="HOTEL_002">HOTEL_002 — Hotel Beta</option><option value="HOTEL_003">HOTEL_003 — Hotel Gamma</option><option value="HOTEL_004">HOTEL_004 — Hotel Delta</option><option value="HOTEL_005">HOTEL_005 — Hotel Epsilon</option><option value="HOTEL_006">HOTEL_006 — Hotel Zeta</option><option value="HOTEL_007">HOTEL_007 — Hotel Eta</option><option value="HOTEL_008">HOTEL_008 — Hotel Theta</option><option value="HOTEL_009">HOTEL_009 — Hotel Iota</option><option value="HOTEL_010">HOTEL_010 — Hotel Lambda</option></select></div><div class="field"><label for="f-need">Necesidad de información</label><select id="f-need" data-filter="need"><option value="">Todos</option><option value="IN_001">IN_001 — Business travel near IFEMA</option><option value="IN_002">IN_002 — Relaxation / disconnection in Ibiza</option><option value="IN_003">IN_003 — Romantic getaway</option><option value="IN_004">IN_004 — Family holiday</option><option value="IN_005">IN_005 — Airport-convenient stay</option></select></div><button type="button" class="reset" data-filter-reset>Restablecer</button><div class="count"><span data-filter-count></span> mostrados</div></div>
+
+<div class="card" id="REL_001" data-filterable data-entity="HOTEL_001" data-need="IN_001" data-search="IFEMA-adjacent positioning and dedicated meeting/event space (DOC_002, DOC_005) directly match the need&#x27;s core dimensions.">
+  <div class="card-head">
+    <span class="id mono">REL_001</span>
+    <span class="name"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-high">puntuación 3/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">IFEMA-adjacent positioning and dedicated meeting/event space (DOC_002, DOC_005) directly match the need&#x27;s core dimensions.</div>
+</div>
+
+<div class="card" id="REL_002" data-filterable data-entity="HOTEL_001" data-need="IN_002" data-search="Wrong city/context for an Ibiza relaxation need; no wellness content exists for this entity.">
+  <div class="card-head">
+    <span class="id mono">REL_002</span>
+    <span class="name"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context for an Ibiza relaxation need; no wellness content exists for this entity.</div>
+</div>
+
+<div class="card" id="REL_003" data-filterable data-entity="HOTEL_001" data-need="IN_003" data-search="Business-format positioning with no romantic/couple-oriented content in the corpus.">
+  <div class="card-head">
+    <span class="id mono">REL_003</span>
+    <span class="name"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Business-format positioning with no romantic/couple-oriented content in the corpus.</div>
+</div>
+
+<div class="card" id="REL_004" data-filterable data-entity="HOTEL_001" data-need="IN_004" data-search="No family-specific content exists; weak fit inferred only from central Madrid access, not from any stated family amenity.">
+  <div class="card-head">
+    <span class="id mono">REL_004</span>
+    <span class="name"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No family-specific content exists; weak fit inferred only from central Madrid access, not from any stated family amenity.</div>
+</div>
+
+<div class="card" id="REL_005" data-filterable data-entity="HOTEL_001" data-need="IN_005" data-search="Stated short drive from Madrid-Barajas airport (DOC_002) directly matches the need.">
+  <div class="card-head">
+    <span class="id mono">REL_005</span>
+    <span class="name"><a href="entities.html#HOTEL_001">Hotel Alfa</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-high">puntuación 3/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Stated short drive from Madrid-Barajas airport (DOC_002) directly matches the need.</div>
+</div>
+
+<div class="card" id="REL_006" data-filterable data-entity="HOTEL_002" data-need="IN_001" data-search="Grupo Beta brand business positioning (DOC_007, DOC_011) is relevant but not IFEMA-specific, unlike HOTEL_001.">
+  <div class="card-head">
+    <span class="id mono">REL_006</span>
+    <span class="name"><a href="entities.html#HOTEL_002">Hotel Beta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-medium">puntuación 2/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Grupo Beta brand business positioning (DOC_007, DOC_011) is relevant but not IFEMA-specific, unlike HOTEL_001.</div>
+</div>
+
+<div class="card" id="REL_007" data-filterable data-entity="HOTEL_002" data-need="IN_002" data-search="Wrong city/context; no wellness content.">
+  <div class="card-head">
+    <span class="id mono">REL_007</span>
+    <span class="name"><a href="entities.html#HOTEL_002">Hotel Beta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context; no wellness content.</div>
+</div>
+
+<div class="card" id="REL_008" data-filterable data-entity="HOTEL_002" data-need="IN_003" data-search="Airport-transit format with no romantic-oriented content.">
+  <div class="card-head">
+    <span class="id mono">REL_008</span>
+    <span class="name"><a href="entities.html#HOTEL_002">Hotel Beta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Airport-transit format with no romantic-oriented content.</div>
+</div>
+
+<div class="card" id="REL_009" data-filterable data-entity="HOTEL_002" data-need="IN_004" data-search="No family-specific content; weak inferred fit only from practicality of a short stopover stay.">
+  <div class="card-head">
+    <span class="id mono">REL_009</span>
+    <span class="name"><a href="entities.html#HOTEL_002">Hotel Beta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No family-specific content; weak inferred fit only from practicality of a short stopover stay.</div>
+</div>
+
+<div class="card" id="REL_010" data-filterable data-entity="HOTEL_002" data-need="IN_005" data-search="Dedicated airport-transit positioning (DOC_007, DOC_008) is a direct match.">
+  <div class="card-head">
+    <span class="id mono">REL_010</span>
+    <span class="name"><a href="entities.html#HOTEL_002">Hotel Beta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-high">puntuación 3/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Dedicated airport-transit positioning (DOC_007, DOC_008) is a direct match.</div>
+</div>
+
+<div class="card" id="REL_011" data-filterable data-entity="HOTEL_003" data-need="IN_001" data-search="Central Madrid location is plausible for business, but no meeting/event content exists in the corpus for this entity, unlike HOTEL_004.">
+  <div class="card-head">
+    <span class="id mono">REL_011</span>
+    <span class="name"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Central Madrid location is plausible for business, but no meeting/event content exists in the corpus for this entity, unlike HOTEL_004.</div>
+</div>
+
+<div class="card" id="REL_012" data-filterable data-entity="HOTEL_003" data-need="IN_002" data-search="Wrong city/context (Madrid, not Ibiza).">
+  <div class="card-head">
+    <span class="id mono">REL_012</span>
+    <span class="name"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context (Madrid, not Ibiza).</div>
+</div>
+
+<div class="card" id="REL_013" data-filterable data-entity="HOTEL_003" data-need="IN_003" data-search="Luxury, design-led, privacy-oriented positioning with a dedicated romantic_experience document (DOC_017).">
+  <div class="card-head">
+    <span class="id mono">REL_013</span>
+    <span class="name"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-high">puntuación 3/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Luxury, design-led, privacy-oriented positioning with a dedicated romantic_experience document (DOC_017).</div>
+</div>
+
+<div class="card" id="REL_014" data-filterable data-entity="HOTEL_003" data-need="IN_004" data-search="No family-oriented content; brand and property positioning emphasise couples and privacy.">
+  <div class="card-head">
+    <span class="id mono">REL_014</span>
+    <span class="name"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No family-oriented content; brand and property positioning emphasise couples and privacy.</div>
+</div>
+
+<div class="card" id="REL_015" data-filterable data-entity="HOTEL_003" data-need="IN_005" data-search="Central Madrid, not airport-proximate; weak fit only via general city access.">
+  <div class="card-head">
+    <span class="id mono">REL_015</span>
+    <span class="name"><a href="entities.html#HOTEL_003">Hotel Gamma</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Central Madrid, not airport-proximate; weak fit only via general city access.</div>
+</div>
+
+<div class="card" id="REL_016" data-filterable data-entity="HOTEL_004" data-need="IN_001" data-search="Verified event salons for meetings/conferences (DOC_023) support business use, though not IFEMA-specific.">
+  <div class="card-head">
+    <span class="id mono">REL_016</span>
+    <span class="name"><a href="entities.html#HOTEL_004">Hotel Delta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-medium">puntuación 2/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Verified event salons for meetings/conferences (DOC_023) support business use, though not IFEMA-specific.</div>
+</div>
+
+<div class="card" id="REL_017" data-filterable data-entity="HOTEL_004" data-need="IN_002" data-search="Wrong city/context (Madrid, not Ibiza).">
+  <div class="card-head">
+    <span class="id mono">REL_017</span>
+    <span class="name"><a href="entities.html#HOTEL_004">Hotel Delta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context (Madrid, not Ibiza).</div>
+</div>
+
+<div class="card" id="REL_018" data-filterable data-entity="HOTEL_004" data-need="IN_003" data-search="Luxury central positioning is weakly romantic-compatible, but the property markets history/events, not couples.">
+  <div class="card-head">
+    <span class="id mono">REL_018</span>
+    <span class="name"><a href="entities.html#HOTEL_004">Hotel Delta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Luxury central positioning is weakly romantic-compatible, but the property markets history/events, not couples.</div>
+</div>
+
+<div class="card" id="REL_019" data-filterable data-entity="HOTEL_004" data-need="IN_004" data-search="No family-oriented content in the corpus for this entity.">
+  <div class="card-head">
+    <span class="id mono">REL_019</span>
+    <span class="name"><a href="entities.html#HOTEL_004">Hotel Delta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No family-oriented content in the corpus for this entity.</div>
+</div>
+
+<div class="card" id="REL_020" data-filterable data-entity="HOTEL_004" data-need="IN_005" data-search="Central Salamanca location has reasonable general access but no stated airport-specific advantage.">
+  <div class="card-head">
+    <span class="id mono">REL_020</span>
+    <span class="name"><a href="entities.html#HOTEL_004">Hotel Delta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-medium">puntuación 2/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Central Salamanca location has reasonable general access but no stated airport-specific advantage.</div>
+</div>
+
+<div class="card" id="REL_021" data-filterable data-entity="HOTEL_005" data-need="IN_001" data-search="Central Madrid location is plausible for business, but no meeting-facilities content exists for this entity.">
+  <div class="card-head">
+    <span class="id mono">REL_021</span>
+    <span class="name"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Central Madrid location is plausible for business, but no meeting-facilities content exists for this entity.</div>
+</div>
+
+<div class="card" id="REL_022" data-filterable data-entity="HOTEL_005" data-need="IN_002" data-search="Wrong city/context (Madrid, not Ibiza).">
+  <div class="card-head">
+    <span class="id mono">REL_022</span>
+    <span class="name"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context (Madrid, not Ibiza).</div>
+</div>
+
+<div class="card" id="REL_023" data-filterable data-entity="HOTEL_005" data-need="IN_003" data-search="No romantic-oriented content; positioning is central-tourist and family-adjacent instead.">
+  <div class="card-head">
+    <span class="id mono">REL_023</span>
+    <span class="name"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No romantic-oriented content; positioning is central-tourist and family-adjacent instead.</div>
+</div>
+
+<div class="card" id="REL_024" data-filterable data-entity="HOTEL_005" data-need="IN_004" data-search="Verified children&#x27;s pool hours and a &#x27;For the Whole Family&#x27; category (DOC_028, DOC_029) support this, though the property does not primarily market itself as family-focused.">
+  <div class="card-head">
+    <span class="id mono">REL_024</span>
+    <span class="name"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-medium">puntuación 2/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Verified children&#x27;s pool hours and a &#x27;For the Whole Family&#x27; category (DOC_028, DOC_029) support this, though the property does not primarily market itself as family-focused.</div>
+</div>
+
+<div class="card" id="REL_025" data-filterable data-entity="HOTEL_005" data-need="IN_005" data-search="Central Madrid, not airport-proximate; weak fit only via general public transport connections.">
+  <div class="card-head">
+    <span class="id mono">REL_025</span>
+    <span class="name"><a href="entities.html#HOTEL_005">Hotel Epsilon</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Central Madrid, not airport-proximate; weak fit only via general public transport connections.</div>
+</div>
+
+<div class="card" id="REL_026" data-filterable data-entity="HOTEL_006" data-need="IN_001" data-search="Wrong city/context (Ibiza, not Madrid/IFEMA).">
+  <div class="card-head">
+    <span class="id mono">REL_026</span>
+    <span class="name"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context (Ibiza, not Madrid/IFEMA).</div>
+</div>
+
+<div class="card" id="REL_027" data-filterable data-entity="HOTEL_006" data-need="IN_002" data-search="Verified 1,300+ sqm wellness area and adults-oriented, waterfront positioning (DOC_034, DOC_035) directly match the need.">
+  <div class="card-head">
+    <span class="id mono">REL_027</span>
+    <span class="name"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-high">puntuación 3/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Verified 1,300+ sqm wellness area and adults-oriented, waterfront positioning (DOC_034, DOC_035) directly match the need.</div>
+</div>
+
+<div class="card" id="REL_028" data-filterable data-entity="HOTEL_006" data-need="IN_003" data-search="Luxury, adults-oriented, marina-view positioning is romantic-compatible, though the corpus has no dedicated couples document for this entity.">
+  <div class="card-head">
+    <span class="id mono">REL_028</span>
+    <span class="name"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-medium">puntuación 2/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Luxury, adults-oriented, marina-view positioning is romantic-compatible, though the corpus has no dedicated couples document for this entity.</div>
+</div>
+
+<div class="card" id="REL_029" data-filterable data-entity="HOTEL_006" data-need="IN_004" data-search="Explicitly adults-oriented positioning is a direct mismatch with a family need.">
+  <div class="card-head">
+    <span class="id mono">REL_029</span>
+    <span class="name"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Explicitly adults-oriented positioning is a direct mismatch with a family need.</div>
+</div>
+
+<div class="card" id="REL_030" data-filterable data-entity="HOTEL_006" data-need="IN_005" data-search="Wrong city/context; Ibiza town location, not Madrid airport.">
+  <div class="card-head">
+    <span class="id mono">REL_030</span>
+    <span class="name"><a href="entities.html#HOTEL_006">Hotel Zeta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context; Ibiza town location, not Madrid airport.</div>
+</div>
+
+<div class="card" id="REL_031" data-filterable data-entity="HOTEL_007" data-need="IN_001" data-search="Wrong city/context (Ibiza, not Madrid/IFEMA).">
+  <div class="card-head">
+    <span class="id mono">REL_031</span>
+    <span class="name"><a href="entities.html#HOTEL_007">Hotel Eta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context (Ibiza, not Madrid/IFEMA).</div>
+</div>
+
+<div class="card" id="REL_032" data-filterable data-entity="HOTEL_007" data-need="IN_002" data-search="Name, brand positioning (&#x27;Lifestyle &amp; Spa&#x27;) and &#x27;peaceful, central&#x27; self-description (DOC_037, DOC_041) directly match the need, despite unverified spa specifics.">
+  <div class="card-head">
+    <span class="id mono">REL_032</span>
+    <span class="name"><a href="entities.html#HOTEL_007">Hotel Eta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-high">puntuación 3/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Name, brand positioning (&#x27;Lifestyle &amp; Spa&#x27;) and &#x27;peaceful, central&#x27; self-description (DOC_037, DOC_041) directly match the need, despite unverified spa specifics.</div>
+</div>
+
+<div class="card" id="REL_033" data-filterable data-entity="HOTEL_007" data-need="IN_003" data-search="Wellness positioning has weak romantic-adjacent appeal (spa for couples), but no dedicated romantic content exists in the corpus.">
+  <div class="card-head">
+    <span class="id mono">REL_033</span>
+    <span class="name"><a href="entities.html#HOTEL_007">Hotel Eta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wellness positioning has weak romantic-adjacent appeal (spa for couples), but no dedicated romantic content exists in the corpus.</div>
+</div>
+
+<div class="card" id="REL_034" data-filterable data-entity="HOTEL_007" data-need="IN_004" data-search="No family-oriented content; positioning is adult-wellness-focused.">
+  <div class="card-head">
+    <span class="id mono">REL_034</span>
+    <span class="name"><a href="entities.html#HOTEL_007">Hotel Eta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No family-oriented content; positioning is adult-wellness-focused.</div>
+</div>
+
+<div class="card" id="REL_035" data-filterable data-entity="HOTEL_007" data-need="IN_005" data-search="Wrong city/context; Santa Eulalia location, not Madrid airport.">
+  <div class="card-head">
+    <span class="id mono">REL_035</span>
+    <span class="name"><a href="entities.html#HOTEL_007">Hotel Eta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context; Santa Eulalia location, not Madrid airport.</div>
+</div>
+
+<div class="card" id="REL_036" data-filterable data-entity="HOTEL_008" data-need="IN_001" data-search="Wrong city/context (Ibiza, not Madrid/IFEMA).">
+  <div class="card-head">
+    <span class="id mono">REL_036</span>
+    <span class="name"><a href="entities.html#HOTEL_008">Hotel Theta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context (Ibiza, not Madrid/IFEMA).</div>
+</div>
+
+<div class="card" id="REL_037" data-filterable data-entity="HOTEL_008" data-need="IN_002" data-search="Beachfront setting is relaxing in a general sense, but the property&#x27;s own material emphasises design/dining/romance over wellness specifically.">
+  <div class="card-head">
+    <span class="id mono">REL_037</span>
+    <span class="name"><a href="entities.html#HOTEL_008">Hotel Theta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-medium">puntuación 2/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Beachfront setting is relaxing in a general sense, but the property&#x27;s own material emphasises design/dining/romance over wellness specifically.</div>
+</div>
+
+<div class="card" id="REL_038" data-filterable data-entity="HOTEL_008" data-need="IN_003" data-search="Verified sunset-view rooms, beachfront design positioning and a dedicated romantic_experience document (DOC_047) directly match the need.">
+  <div class="card-head">
+    <span class="id mono">REL_038</span>
+    <span class="name"><a href="entities.html#HOTEL_008">Hotel Theta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-high">puntuación 3/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Verified sunset-view rooms, beachfront design positioning and a dedicated romantic_experience document (DOC_047) directly match the need.</div>
+</div>
+
+<div class="card" id="REL_039" data-filterable data-entity="HOTEL_008" data-need="IN_004" data-search="No family-oriented content; positioning is couple/design-focused.">
+  <div class="card-head">
+    <span class="id mono">REL_039</span>
+    <span class="name"><a href="entities.html#HOTEL_008">Hotel Theta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No family-oriented content; positioning is couple/design-focused.</div>
+</div>
+
+<div class="card" id="REL_040" data-filterable data-entity="HOTEL_008" data-need="IN_005" data-search="Wrong city/context; Talamanca location, not Madrid airport.">
+  <div class="card-head">
+    <span class="id mono">REL_040</span>
+    <span class="name"><a href="entities.html#HOTEL_008">Hotel Theta</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context; Talamanca location, not Madrid airport.</div>
+</div>
+
+<div class="card" id="REL_041" data-filterable data-entity="HOTEL_009" data-need="IN_001" data-search="Wrong city/context and resort format is not business-oriented.">
+  <div class="card-head">
+    <span class="id mono">REL_041</span>
+    <span class="name"><a href="entities.html#HOTEL_009">Hotel Iota</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context and resort format is not business-oriented.</div>
+</div>
+
+<div class="card" id="REL_042" data-filterable data-entity="HOTEL_009" data-need="IN_002" data-search="Resort format is weakly compatible with rest, but the corpus positions it around family activity rather than quiet disconnection.">
+  <div class="card-head">
+    <span class="id mono">REL_042</span>
+    <span class="name"><a href="entities.html#HOTEL_009">Hotel Iota</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Resort format is weakly compatible with rest, but the corpus positions it around family activity rather than quiet disconnection.</div>
+</div>
+
+<div class="card" id="REL_043" data-filterable data-entity="HOTEL_009" data-need="IN_003" data-search="No romantic-oriented content; positioning is family-resort format.">
+  <div class="card-head">
+    <span class="id mono">REL_043</span>
+    <span class="name"><a href="entities.html#HOTEL_009">Hotel Iota</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No romantic-oriented content; positioning is family-resort format.</div>
+</div>
+
+<div class="card" id="REL_044" data-filterable data-entity="HOTEL_009" data-need="IN_004" data-search="Resort format with a dedicated family document (DOC_053) describing supervised kids&#x27; activities and family pool areas directly matches the need.">
+  <div class="card-head">
+    <span class="id mono">REL_044</span>
+    <span class="name"><a href="entities.html#HOTEL_009">Hotel Iota</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-high">puntuación 3/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Resort format with a dedicated family document (DOC_053) describing supervised kids&#x27; activities and family pool areas directly matches the need.</div>
+</div>
+
+<div class="card" id="REL_045" data-filterable data-entity="HOTEL_009" data-need="IN_005" data-search="Wrong city/context; Playa d&#x27;en Bossa, not Madrid airport.">
+  <div class="card-head">
+    <span class="id mono">REL_045</span>
+    <span class="name"><a href="entities.html#HOTEL_009">Hotel Iota</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context; Playa d&#x27;en Bossa, not Madrid airport.</div>
+</div>
+
+<div class="card" id="REL_046" data-filterable data-entity="HOTEL_010" data-need="IN_001" data-search="Wrong city/context and nightlife format is not business-oriented.">
+  <div class="card-head">
+    <span class="id mono">REL_046</span>
+    <span class="name"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span>
+    <span class="tag"><a href="information-needs.html#IN_001">IN_001</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context and nightlife format is not business-oriented.</div>
+</div>
+
+<div class="card" id="REL_047" data-filterable data-entity="HOTEL_010" data-need="IN_002" data-search="Explicitly nightlife/entertainment-oriented positioning is a weak, near-mismatch for a quiet-disconnection need; included as a deliberate low-fit contrast case.">
+  <div class="card-head">
+    <span class="id mono">REL_047</span>
+    <span class="name"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span>
+    <span class="tag"><a href="information-needs.html#IN_002">IN_002</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 1/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Explicitly nightlife/entertainment-oriented positioning is a weak, near-mismatch for a quiet-disconnection need; included as a deliberate low-fit contrast case.</div>
+</div>
+
+<div class="card" id="REL_048" data-filterable data-entity="HOTEL_010" data-need="IN_003" data-search="No romantic-oriented content; positioning is group/nightlife-focused.">
+  <div class="card-head">
+    <span class="id mono">REL_048</span>
+    <span class="name"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span>
+    <span class="tag"><a href="information-needs.html#IN_003">IN_003</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">No romantic-oriented content; positioning is group/nightlife-focused.</div>
+</div>
+
+<div class="card" id="REL_049" data-filterable data-entity="HOTEL_010" data-need="IN_004" data-search="Brand-wide &#x27;Family Programming&#x27; and kids&#x27; clubs (DOC_059) are a verified, if secondary, counterpoint to the property&#x27;s primary nightlife positioning.">
+  <div class="card-head">
+    <span class="id mono">REL_049</span>
+    <span class="name"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span>
+    <span class="tag"><a href="information-needs.html#IN_004">IN_004</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-medium">puntuación 2/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Brand-wide &#x27;Family Programming&#x27; and kids&#x27; clubs (DOC_059) are a verified, if secondary, counterpoint to the property&#x27;s primary nightlife positioning.</div>
+</div>
+
+<div class="card" id="REL_050" data-filterable data-entity="HOTEL_010" data-need="IN_005" data-search="Wrong city/context; Playa d&#x27;en Bossa, not Madrid airport.">
+  <div class="card-head">
+    <span class="id mono">REL_050</span>
+    <span class="name"><a href="entities.html#HOTEL_010">Hotel Lambda</a></span>
+    <span class="tag"><a href="information-needs.html#IN_005">IN_005</a></span>
+    <span class="spacer"></span>
+    <span class="badge str-low">puntuación 0/3</span>
+    <span class="tag">base: derived_label</span>
+  </div>
+  <div class="rationale">Wrong city/context; Playa d&#x27;en Bossa, not Madrid airport.</div>
+</div>
+
+</div>
+
+<footer class="sitefoot">Generado por src/research/build.py a partir de data/*.jsonl — dataset hospitality_es_hotels@0.3.2. No es una vista en vivo: vuelve a ejecutar <code>python -m research.build</code> tras cambiar el dataset.</footer>
+</main>
+</div>
+<script>
+/* AI Search Diagnostic Lab — Research Interface
+   Generic, dependency-free client-side filter/search + cross-page
+   deep-linking. Hand-written (not generated) — used by chunks.html,
+   evidence.html, documents.html, relevance.html.
+
+   Convention:
+   - A filter control (input[type=search] or select) carries
+     data-filter="<key>".
+   - A filterable item carries data-filterable and, for each key it
+     can be filtered on, data-<key>="<value>" (lowercased). A value can
+     be a "|"-joined list (e.g. data-evidence-type="evidence|claim")
+     when an item legitimately has more than one — e.g. a chunk with
+     several evidence annotations of different types — and it matches
+     the filter if ANY of the piped values equals the selected one.
+   - A free-text search control uses data-filter="q" and matches
+     against the item's data-search attribute (or its text content
+     if data-search is absent).
+   - On load, query-string params (?entity=HOTEL_001) pre-fill any
+     control whose data-filter matches the param name, so other pages
+     can deep-link straight into a filtered view.
+   - The URL is kept in sync via replaceState so a filtered view can
+     be bookmarked/shared even though this is a static site. */
+(function () {
+  "use strict";
+
+  function normalize(v) {
+    return (v || "").toString().trim().toLowerCase();
+  }
+
+  function initFilterGroup(root) {
+    var controls = Array.prototype.slice.call(root.querySelectorAll("[data-filter]"));
+    var items = Array.prototype.slice.call(root.querySelectorAll("[data-filterable]"));
+    var countEl = root.querySelector("[data-filter-count]");
+    if (!controls.length || !items.length) return;
+
+    var params = new URLSearchParams(window.location.search);
+    controls.forEach(function (ctrl) {
+      var key = ctrl.getAttribute("data-filter");
+      if (params.has(key)) {
+        ctrl.value = params.get(key);
+      }
+    });
+
+    function apply() {
+      var state = {};
+      controls.forEach(function (ctrl) {
+        var key = ctrl.getAttribute("data-filter");
+        var val = normalize(ctrl.value);
+        if (val) state[key] = val;
+      });
+
+      var shown = 0;
+      items.forEach(function (item) {
+        var visible = true;
+        for (var key in state) {
+          if (key === "q") {
+            var haystack = normalize(item.getAttribute("data-search") || item.textContent);
+            if (haystack.indexOf(state.q) === -1) { visible = false; break; }
+          } else {
+            var raw = item.getAttribute("data-" + key) || "";
+            var tokens = normalize(raw).split("|");
+            if (tokens.indexOf(state[key]) === -1) { visible = false; break; }
+          }
+        }
+        item.hidden = !visible;
+        if (visible) shown++;
+      });
+
+      if (countEl) countEl.textContent = shown + " / " + items.length;
+
+      var qs = new URLSearchParams();
+      for (var k in state) qs.set(k, state[k]);
+      var newUrl = window.location.pathname + (qs.toString() ? "?" + qs.toString() : "");
+      window.history.replaceState(null, "", newUrl);
+    }
+
+    controls.forEach(function (ctrl) {
+      var evt = ctrl.tagName === "SELECT" ? "change" : "input";
+      ctrl.addEventListener(evt, apply);
+    });
+
+    var resetBtn = root.querySelector("[data-filter-reset]");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        controls.forEach(function (ctrl) { ctrl.value = ""; });
+        apply();
+      });
+    }
+
+    apply();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.slice.call(document.querySelectorAll("[data-filter-group]")).forEach(initFilterGroup);
+  });
+})();
+
+</script>
+</body>
+</html>

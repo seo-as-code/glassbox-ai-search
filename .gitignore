@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Phase 2+ output — nothing is produced there yet, but keep it ignored
+# by default so future retrieval/experiment runs don't get committed
+# accidentally.
+results/*
+!results/.gitkeep

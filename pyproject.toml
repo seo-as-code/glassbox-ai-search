@@ -1,0 +1,29 @@
+[project]
+name = "glassbox-ai-search"
+version = "0.1.0"
+description = "A controlled, fully observable AI-search environment: known corpus, known ground truth, inspectable lexical, dense and hybrid retrieval."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.6,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+# Controlled Retrieval, DEN-1 only (specification 10.1, ENV-1: CPU wheels, no GPU, no external API). LEX-1, HYB-1 and the
+# evaluator use the standard library only. Declared, not installed in this phase; exact versions and the lockfile hash are
+# fixed in the execution addendum of the pre-registration (stage 2), not here.
+retrieval-dense = [
+    "torch",
+    "transformers",
+]
+
+[tool.pytest.ini_options]
+# `src` holds the installable-style packages (`data`, `config`) without
+# a redundant top-level package name — see docs/architecture.md.
+# Phase 1 deliberately stays out of a packaging/build-backend setup;
+# this is enough for `pytest` to import `data.*` / `config.*` cleanly.
+pythonpath = ["src"]
+testpaths = ["tests"]

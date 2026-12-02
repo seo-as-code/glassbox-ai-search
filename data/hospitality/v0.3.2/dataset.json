@@ -1,0 +1,53 @@
+{
+  "dataset_id": "hospitality_es_hotels",
+  "version": "0.3.2",
+  "domain": "hospitality",
+  "description": "Hospitality Ground Truth: 10 hotels in Madrid and Ibiza, 5 Information Needs, 15 Spanish queries. FROZEN baseline (Ground Truth Freeze Review). PUBLIC EDITION: hotel names, hotel groups, people, street addresses, restaurant names and URLs are pseudonymised; everything else is byte-for-byte the frozen dataset. Never edit; see MANIFEST.sha256.",
+  "status": "frozen",
+  "language": "es",
+  "as_of": null,
+  "chunking_policy": "sentence_per_chunk",
+  "annotation_basis": "llm_drafted_human_reviewed",
+  "record_provenance": {
+    "entities": "not_recorded",
+    "documents": "not_recorded",
+    "chunks": "not_recorded",
+    "information_needs": "not_recorded",
+    "queries": "not_recorded",
+    "relevance_labels": "not_recorded"
+  },
+  "validation": {
+    "min_entities": 10,
+    "min_information_needs": 5,
+    "min_queries_per_need": 3,
+    "exact_queries_per_need": 3,
+    "required_query_language": "es",
+    "min_documents_per_entity": 5,
+    "min_distinct_themes_per_entity": 5,
+    "min_chunks_per_document": 3,
+    "min_dimensions_per_need": 3,
+    "min_entities_with_relevance_per_need": 5,
+    "min_meaningful_entities_per_need": 3,
+    "min_partial_entities_per_need": 2,
+    "max_single_document_chunk_share": 0.5,
+    "min_entities_with_distributed_evidence_share": 0.5,
+    "max_query_token_jaccard_within_need": 0.6
+  },
+  "id_patterns": {
+    "entity": "^[A-Z][A-Z0-9]*_\\d{3,}$",
+    "document": "^DOC_\\d{3,}$",
+    "chunk": "^CHUNK_\\d{3,}$",
+    "information_need": "^IN_\\d{3,}$",
+    "query": "^Q_\\d{3,}$",
+    "relevance_label": "^REL_\\d{3,}$",
+    "evidence_annotation": "^EVID_\\d{3,}$"
+  },
+  "tangential_themes": ["dining", "local_attractions", "hotel_history", "brand_identity"],
+  "dimensions_by_need": {
+    "IN_001": ["IFEMA_proximity", "meeting_facilities", "quiet_room", "airport_access"],
+    "IN_002": ["quiet_environment", "wellness", "adults_oriented"],
+    "IN_003": ["privacy", "design", "beachfront_or_scenic"],
+    "IN_004": ["kids_club", "pool", "room_size", "safety"],
+    "IN_005": ["airport_proximity", "shuttle_or_transfer"]
+  }
+}

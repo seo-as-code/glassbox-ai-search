@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anotaciones de evidencia — AI Search Diagnostic Lab</title>
+<style>
+/* AI Search Diagnostic Lab — Research Interface
+   Static, dependency-free stylesheet. Generated pages link this file;
+   it is hand-written (the one part of research/ that is NOT
+   generated from data) — see src/research/build.py. */
+
+:root {
+  --paper: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f1ee;
+  --ink: #1b1e1c;
+  --ink-muted: #565b57;
+  --ink-faint: #83887f;
+  --rule: #dcdfd8;
+  --rule-strong: #c1c6bc;
+  --accent: #0f6b5c;
+  --accent-soft: #e3efe9;
+  --warn: #9a6a13;
+  --warn-soft: #f7eed9;
+  --crit: #a3352b;
+  --crit-soft: #f8e6e3;
+  --muted-badge: #5a5f6b;
+  --muted-badge-soft: #eceef2;
+  --link: #0f6b5c;
+  --code-bg: #eef0ec;
+  --shadow: 0 1px 2px rgba(20, 24, 20, .06), 0 4px 14px -8px rgba(20, 24, 20, .18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14171a;
+    --surface: #1b1f22;
+    --surface-2: #21262a;
+    --ink: #e7e9e4;
+    --ink-muted: #a9aea6;
+    --ink-faint: #767c74;
+    --rule: #2c3236;
+    --rule-strong: #3a4146;
+    --accent: #52b8a1;
+    --accent-soft: #16302a;
+    --warn: #d9a94a;
+    --warn-soft: #332a15;
+    --crit: #e08579;
+    --crit-soft: #332019;
+    --muted-badge: #a7acb8;
+    --muted-badge-soft: #262a30;
+    --link: #52b8a1;
+    --code-bg: #20262a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  }
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+code, .mono, .id { font-family: "SF Mono", "Cascadia Code", Consolas, "Courier New", monospace; }
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---- shell / nav ---- */
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+@media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
+
+nav.sitenav {
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  padding: 20px 14px;
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+}
+@media (max-width: 860px) { nav.sitenav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); } }
+nav.sitenav .brand { font-weight: 700; font-size: 14.5px; margin-bottom: 2px; }
+nav.sitenav .brand-sub { font-family: monospace; font-size: 11px; color: var(--ink-faint); margin-bottom: 16px; }
+nav.sitenav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+nav.sitenav li a {
+  display: block; padding: 7px 9px; border-radius: 5px; color: var(--ink-muted); font-size: 13.5px;
+}
+nav.sitenav li a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+nav.sitenav li a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav.sitenav .navgroup-label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint);
+  margin: 16px 0 4px; padding: 0 9px;
+}
+nav.sitenav .navgroup-label:first-of-type { margin-top: 4px; }
+
+main.content { padding: 32px 40px 80px; max-width: 1180px; }
+@media (max-width: 640px) { main.content { padding: 20px 16px 60px; } }
+
+header.pagehead { margin-bottom: 26px; border-bottom: 1px solid var(--rule-strong); padding-bottom: 16px; }
+header.pagehead h1 { font-size: 26px; margin: 0 0 6px; }
+header.pagehead .lede { color: var(--ink-muted); max-width: 74ch; margin: 0; font-size: 15px; }
+header.pagehead .crumbs { font-family: monospace; font-size: 11.5px; color: var(--ink-faint); margin-bottom: 8px; }
+
+h2 { font-size: 19px; margin: 34px 0 12px; }
+h2:first-of-type { margin-top: 0; }
+h3 { font-size: 15.5px; margin: 20px 0 8px; }
+p { max-width: 76ch; }
+
+/* ---- status / phase callouts ---- */
+.callout { border-left: 3px solid var(--rule-strong); background: var(--surface-2); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; font-size: 15px; color: var(--ink-muted); }
+.callout.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--ink); }
+.callout.not-implemented { border-color: var(--ink-faint); background: var(--surface-2); font-style: italic; }
+
+/* ---- badges ---- */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; font-family: monospace; font-size: 10.5px;
+  letter-spacing: .03em; text-transform: uppercase; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+  border: 1px solid currentColor; white-space: nowrap; line-height: 1.6;
+}
+.badge .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge.type-evidence { color: var(--accent); background: var(--accent-soft); }
+.badge.type-claim { color: var(--warn); background: var(--warn-soft); }
+.badge.type-inference { color: #4a5fc1; background: #e6e9fb; }
+.badge.type-noise { color: var(--muted-badge); background: var(--muted-badge-soft); }
+@media (prefers-color-scheme: dark) { .badge.type-inference { color: #9aa7f5; background: #1d2140; } }
+.badge.scope-property { color: var(--accent); background: var(--accent-soft); }
+.badge.scope-brand { color: #8a4fae; background: #f1e6f7; }
+.badge.scope-format { color: var(--warn); background: var(--warn-soft); }
+.badge.scope-locality { color: var(--muted-badge); background: var(--muted-badge-soft); }
+@media (prefers-color-scheme: dark) { .badge.scope-brand { color: #cb9bea; background: #2c1d37; } }
+.badge.pol-exists { color: var(--accent); }
+.badge.pol-absent { color: var(--crit); }
+.badge.pol-typical { color: var(--warn); }
+.badge.str-high { color: var(--accent); }
+.badge.str-medium { color: var(--warn); }
+.badge.str-low { color: var(--muted-badge); }
+.badge.rel-high { color: var(--accent); }
+.badge.rel-medium { color: var(--warn); }
+.badge.rel-low, .badge.rel-none { color: var(--muted-badge); }
+.badge.status-verified_official_site { color: var(--accent); }
+.badge.status-partially_verified { color: var(--warn); }
+.badge.status-public_knowledge_conservative { color: var(--crit); }
+.badge.cov-covered { color: var(--accent); background: var(--accent-soft); }
+.badge.cov-partially_covered { color: var(--warn); background: var(--warn-soft); }
+.badge.cov-not_covered { color: var(--crit); background: var(--crit-soft); }
+.tag { font-family: monospace; font-size: 11px; color: var(--ink-muted); background: var(--surface-2); border: 1px solid var(--rule); padding: 1px 7px; border-radius: 4px; display: inline-block; }
+
+/* ---- cards / lists ---- */
+.card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px;
+  box-shadow: var(--shadow); margin-bottom: 14px; scroll-margin-top: 84px;
+}
+.card > .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.card > .card-head .name { font-weight: 700; font-size: 15.5px; }
+.card > .card-head .spacer { margin-left: auto; }
+.card .fieldrow { display: flex; gap: 8px; margin: 4px 0; font-size: 15px; }
+.card .fieldrow .k { color: var(--ink-faint); min-width: 108px; flex: none; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.card .fieldrow .v { color: var(--ink); }
+.card .body-text { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
+.card .body-text.chunk-text { font-size: 16px; line-height: 1.6; }
+.card details.nested { margin-top: 8px; }
+.card details.nested > summary { cursor: pointer; font-size: 13px; color: var(--ink-muted); padding: 4px 0; }
+.card .rationale { font-size: 15px; color: var(--ink-muted); font-style: italic; margin-top: 6px; }
+.mini-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mini-list li { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; background: var(--surface-2); font-size: 15px; }
+
+/* ---- filter bar ---- */
+.filterbar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: end; background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; position: sticky; top: 0; z-index: 5; box-shadow: var(--shadow);
+}
+.filterbar .field { display: flex; flex-direction: column; gap: 3px; }
+.filterbar label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+.filterbar input[type="search"], .filterbar select {
+  font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--paper); color: var(--ink); min-width: 130px;
+}
+.filterbar input[type="search"] { min-width: 220px; }
+.filterbar .count { margin-left: auto; font-size: 12.5px; color: var(--ink-muted); align-self: center; font-family: monospace; }
+.filterbar button.reset {
+  font: inherit; font-size: 12.5px; padding: 6px 10px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--surface-2); color: var(--ink-muted); cursor: pointer;
+}
+.filterbar button.reset:hover { color: var(--ink); }
+[data-filterable][hidden] { display: none !important; }
+
+/* ---- tables ---- */
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; margin: 10px 0 20px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+thead th { position: sticky; top: 0; background: var(--surface-2); text-align: left; padding: 9px 11px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); border-bottom: 1px solid var(--rule-strong); }
+tbody td { padding: 9px 11px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface-2); }
+
+/* ---- stat tiles ---- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 16px 0 26px; }
+.stat-tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; box-shadow: var(--shadow); }
+.stat-tile .num { font-family: monospace; font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-tile .label { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; }
+.stat-tile a { color: inherit; display: block; }
+.stat-tile a:hover { text-decoration: none; }
+.stat-tile a:hover .num { text-decoration: underline; }
+
+/* ---- pipeline diagram ---- */
+.pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.pipeline .step { border: 1px solid var(--rule-strong); border-radius: 6px; padding: 8px 12px; font-size: 15px; background: var(--surface); }
+.pipeline .step.done { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.pipeline .step.future { color: var(--ink-faint); border-style: dashed; }
+.pipeline .arrow { color: var(--ink-faint); }
+
+/* ---- provenance chain ---- */
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: monospace; font-size: 12.5px; margin: 10px 0; }
+.chain .node { border: 1px solid var(--rule-strong); border-radius: 5px; padding: 5px 9px; background: var(--surface); }
+.chain .arrow { color: var(--ink-faint); }
+
+/* ---- taxonomy grid (fact/observation/evidence/...) ---- */
+.taxo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+.taxo-item { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; background: var(--surface); }
+.taxo-item .term { font-family: monospace; font-weight: 700; font-size: 12.5px; text-transform: uppercase; color: var(--accent); }
+.taxo-item p { margin: 6px 0 0; font-size: 15px; color: var(--ink-muted); }
+
+footer.sitefoot { border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 16px; font-size: 12px; color: var(--ink-faint); font-family: monospace; }
+
+.hierarchy { margin: 10px 0 18px; }
+.hierarchy .need { font-weight: 700; margin-bottom: 4px; }
+.hierarchy .outcome { color: var(--ink-faint); font-style: italic; font-size: 15px; margin: 2px 0 10px; }
+.hierarchy ul.dims { list-style: none; margin: 0; padding-left: 4px; display: flex; flex-direction: column; gap: 10px; }
+.hierarchy ul.dims > li { border-left: 2px solid var(--accent); padding-left: 12px; }
+.hierarchy ul.dims .dimname { font-family: monospace; font-weight: 600; }
+.hierarchy ul.crit { list-style: none; margin: 4px 0 0; padding: 0; }
+.hierarchy ul.crit li { font-size: 14px; color: var(--ink-muted); padding: 2px 0 2px 14px; position: relative; }
+.hierarchy ul.crit li::before { content: "└"; position: absolute; left: 0; color: var(--ink-faint); }
+
+.gap-flag { color: var(--crit); font-weight: 600; font-size: 12px; }
+
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="sitenav"><div class="brand">AI Search Diagnostic Lab</div><div class="brand-sub">dataset hospitality_es_hotels@0.3.2 · CONGELADO · interfaz de investigación</div><ul><div class="navgroup-label">Visión general</div><li><a href="index.html" class="">Panel</a></li><li><a href="methodology.html" class="">Metodología</a></li><li><a href="audit.html" class="">Auditoría del dataset</a></li><div class="navgroup-label">Corpus</div><li><a href="information-needs.html" class="">Necesidades de información</a></li><li><a href="queries.html" class="">Consultas</a></li><li><a href="entities.html" class="">Entidades</a></li><li><a href="documents.html" class="">Documentos</a></li><li><a href="chunks.html" class="">Chunks</a></li><div class="navgroup-label">Ground truth</div><li><a href="evidence.html" class="active">Anotaciones de evidencia</a></li><li><a href="relevance.html" class="">Etiquetas de relevancia</a></li><div class="navgroup-label">Más allá de la Fase 1</div><li><a href="experiments.html" class="">Experimentos</a></li><li><a href="results.html" class="">Resultados</a></li><li><a href="reproducibility.html" class="">Reproducibilidad</a></li></ul></nav>
+<main class="content">
+<header class="pagehead">
+
+<h1>Anotaciones de evidencia</h1>
+<p class="lede">62 anotaciones de ground truth a nivel de chunk, cada una tipada como evidencia/afirmación/inferencia/ruido y con un alcance propiedad/marca/formato/localidad — ver docs/methodology.md para la tipología completa.</p>
+</header>
+
+<div class="callout">
+  <div class="chain"><span class="node">TEXTO</span><span class="arrow">→</span><span class="node">ANOTACIÓN</span><span class="arrow">→</span><span class="node">INTERPRETACIÓN</span></div>
+  Cada tarjeta sigue este orden: el fragmento literal de la fuente, luego su clasificación (tipo/alcance/polaridad/fuerza/relevancia), y por último la justificación humana. El texto original nunca se oculta ni se sustituye por la anotación.
+</div>
+<div data-filter-group>
+<div class="filterbar" data-filter-group><div class="field"><label for="f-q">Buscar texto de evidencia / justificación</label><input type="search" id="f-q" data-filter="q" placeholder="Buscar…"></div><div class="field"><label for="f-need">Necesidad de información</label><select id="f-need" data-filter="need"><option value="">Todos</option><option value="IN_001">IN_001 — Business travel near IFEMA</option><option value="IN_002">IN_002 — Relaxation / disconnection in Ibiza</option><option value="IN_003">IN_003 — Romantic getaway</option><option value="IN_004">IN_004 — Family holiday</option><option value="IN_005">IN_005 — Airport-convenient stay</option></select></div><div class="field"><label for="f-evidence-type">Tipo</label><select id="f-evidence-type" data-filter="evidence-type"><option value="">Todos</option><option value="evidence">evidencia</option><option value="claim">afirmación</option><option value="inference">inferencia</option><option value="noise">ruido</option></select></div><div class="field"><label for="f-dimension">Dimensión</label><select id="f-dimension" data-filter="dimension"><option value="">Todos</option><option value="IFEMA_proximity">IFEMA_proximity</option><option value="adults_oriented">adults_oriented</option><option value="airport_access">airport_access</option><option value="airport_proximity">airport_proximity</option><option value="beachfront_or_scenic">beachfront_or_scenic</option><option value="design">design</option><option value="kids_club">kids_club</option><option value="meeting_facilities">meeting_facilities</option><option value="pool">pool</option><option value="privacy">privacy</option><option value="quiet_environment">quiet_environment</option><option value="quiet_room">quiet_room</option><option value="room_size">room_size</option><option value="safety">safety</option><option value="shuttle_or_transfer">shuttle_or_transfer</option><option value="wellness">wellness</option></select></div><div class="field"><label for="f-scope">Alcance</label><select id="f-scope" data-filter="scope"><option value="">Todos</option><option value="property">propiedad</option><option value="brand">marca</option><option value="format">formato</option><option value="locality">localidad</option></select></div><div class="field"><label for="f-strength">Fuerza</label><select id="f-strength" data-filter="strength"><option value="">Todos</option><option value="high">alta</option><option value="medium">media</option><option value="low">baja</option></select></div><div class="field"><label for="f-polarity">Polaridad</label><select id="f-polarity" data-filter="polarity"><option value="">Todos</option><option value="exists">existe</option><option value="absent">ausente</option><option value="typical">típico</option></select></div><button type="button" class="reset" data-filter-reset>Restablecer</button><div class="count"><span data-filter-count></span> mostrados</div></div>
+
+<div class="card" id="EVID_001" data-filterable data-need="IN_001"
+     data-evidence-type="evidence" data-dimension="IFEMA_proximity" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_001"
+     data-search="El hotel se sitúa junto al recinto ferial de IFEMA - Feria de Madrid, lo que permite acceder a los pabellones sin un traslado largo durante los días de evento. Explicit, checkable statement of adjacency to IFEMA — a direct operational fact for this dimension.">
+  <div class="card-head">
+    <span class="id mono">EVID_001</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_004">CHUNK_004</a> — <a href="documents.html#DOC_002">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">IFEMA_proximity</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El hotel se sitúa junto al recinto ferial de IFEMA - Feria de Madrid, lo que permite acceder a los pabellones sin un traslado largo durante los días de evento.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicit, checkable statement of adjacency to IFEMA — a direct operational fact for this dimension.</div>
+</div>
+
+<div class="card" id="EVID_002" data-filterable data-need="IN_005"
+     data-evidence-type="evidence" data-dimension="airport_proximity" data-scope="property"
+     data-strength="medium" data-polarity="exists" data-entity="HOTEL_001"
+     data-search="El aeropuerto Adolfo Suárez Madrid-Barajas se encuentra a corta distancia en coche desde esta zona de la ciudad. States an airport-distance relationship, but &#x27;corta distancia&#x27; is qualitative, not a stated figure — medium strength.">
+  <div class="card-head">
+    <span class="id mono">EVID_002</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_005">CHUNK_005</a> — <a href="documents.html#DOC_002">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_005">IN_005</a> · <span class="tag">airport_proximity</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El aeropuerto Adolfo Suárez Madrid-Barajas se encuentra a corta distancia en coche desde esta zona de la ciudad.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">States an airport-distance relationship, but &#x27;corta distancia&#x27; is qualitative, not a stated figure — medium strength.</div>
+</div>
+
+<div class="card" id="EVID_003" data-filterable data-need="IN_001"
+     data-evidence-type="evidence" data-dimension="airport_access" data-scope="property"
+     data-strength="medium" data-polarity="exists" data-entity="HOTEL_001"
+     data-search="El aeropuerto Adolfo Suárez Madrid-Barajas se encuentra a corta distancia en coche desde esta zona de la ciudad. Same fact also supports IN_001&#x27;s airport_access dimension; a genuine two-need overlap (see methodology.md).">
+  <div class="card-head">
+    <span class="id mono">EVID_003</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_005">CHUNK_005</a> — <a href="documents.html#DOC_002">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">airport_access</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El aeropuerto Adolfo Suárez Madrid-Barajas se encuentra a corta distancia en coche desde esta zona de la ciudad.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Same fact also supports IN_001&#x27;s airport_access dimension; a genuine two-need overlap (see methodology.md).</div>
+</div>
+
+<div class="card" id="EVID_004" data-filterable data-need="IN_001"
+     data-evidence-type="evidence" data-dimension="meeting_facilities" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_001"
+     data-search="El posicionamiento central del hotel gira en torno a salas de reuniones y espacios para eventos dimensionados para grupos que asisten a ferias y congresos en IFEMA. Explicit statement that meeting/event space exists and is sized for congress groups.">
+  <div class="card-head">
+    <span class="id mono">EVID_004</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_013">CHUNK_013</a> — <a href="documents.html#DOC_005">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El posicionamiento central del hotel gira en torno a salas de reuniones y espacios para eventos dimensionados para grupos que asisten a ferias y congresos en IFEMA.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicit statement that meeting/event space exists and is sized for congress groups.</div>
+</div>
+
+<div class="card" id="EVID_005" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="wellness" data-scope="format"
+     data-strength="medium" data-polarity="typical" data-entity="HOTEL_001"
+     data-search="Las amenidades de ocio, como un spa, no son habituales en este formato de hotel. AUDIT CORRECTION (v0.3.1): originally treated as property-level negative evidence. The sentence&#x27;s subject is &#x27;este formato de hotel&#x27; (this hotel FORMAT), not the specific property — it is a format-level typicality claim (&#x27;no son habituales&#x27;), not a stated fact that THIS hotel lacks a spa. Reclassified scope=format, polarity=typical; do not infer property-level absence from this alone.">
+  <div class="card-head">
+    <span class="id mono">EVID_005</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-format"><span class="dot"></span>formato</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_011">CHUNK_011</a> — <a href="documents.html#DOC_004">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">wellness</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Las amenidades de ocio, como un spa, no son habituales en este formato de hotel.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): originally treated as property-level negative evidence. The sentence&#x27;s subject is &#x27;este formato de hotel&#x27; (this hotel FORMAT), not the specific property — it is a format-level typicality claim (&#x27;no son habituales&#x27;), not a stated fact that THIS hotel lacks a spa. Reclassified scope=format, polarity=typical; do not infer property-level absence from this alone.</div>
+</div>
+
+<div class="card" id="EVID_006" data-filterable data-need="IN_001"
+     data-evidence-type="claim" data-dimension="meeting_facilities" data-scope="brand"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_001"
+     data-search="Como en otras propiedades urbanas de negocios de Grupo Alfa, su propuesta se centra en estancias funcionales más que en turismo de ocio. Brand-level positioning statement (&#x27;como en otras propiedades... de Grupo Alfa&#x27;), not a concrete facility fact — promotional/descriptive register.">
+  <div class="card-head">
+    <span class="id mono">EVID_006</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-brand"><span class="dot"></span>marca</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_003">CHUNK_003</a> — <a href="documents.html#DOC_001">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Como en otras propiedades urbanas de negocios de Grupo Alfa, su propuesta se centra en estancias funcionales más que en turismo de ocio.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Brand-level positioning statement (&#x27;como en otras propiedades... de Grupo Alfa&#x27;), not a concrete facility fact — promotional/descriptive register.</div>
+</div>
+
+<div class="card" id="EVID_007" data-filterable data-need="IN_003"
+     data-evidence-type="noise" data-dimension="design" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_001"
+     data-search="Este aspecto tiene una relevancia limitada para quien elige un hotel específicamente por su cercanía a IFEMA. About dining relevance to IFEMA travellers; unrelated to the romantic/design dimension.">
+  <div class="card-head">
+    <span class="id mono">EVID_007</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_018">CHUNK_018</a> — <a href="documents.html#DOC_006">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">design</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Este aspecto tiene una relevancia limitada para quien elige un hotel específicamente por su cercanía a IFEMA.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">About dining relevance to IFEMA travellers; unrelated to the romantic/design dimension.</div>
+</div>
+
+<div class="card" id="EVID_008" data-filterable data-need="IN_004"
+     data-evidence-type="inference" data-dimension="room_size" data-scope="property"
+     data-strength="low" data-polarity="absent" data-entity="HOTEL_001"
+     data-search="No se trata de un hotel de formato resort ni orientado al ocio familiar. Connecting &#x27;not a resort/family format&#x27; to actual room-size unsuitability for families requires reasoning beyond the literal statement. Property-level statement (about this hotel&#x27;s own format identity), explicit absence of resort/family orientation.">
+  <div class="card-head">
+    <span class="id mono">EVID_008</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-absent"><span class="dot"></span>ausente</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_008">CHUNK_008</a> — <a href="documents.html#DOC_003">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">room_size</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«No se trata de un hotel de formato resort ni orientado al ocio familiar.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Connecting &#x27;not a resort/family format&#x27; to actual room-size unsuitability for families requires reasoning beyond the literal statement. Property-level statement (about this hotel&#x27;s own format identity), explicit absence of resort/family orientation.</div>
+</div>
+
+<div class="card" id="EVID_009" data-filterable data-need="IN_005"
+     data-evidence-type="evidence" data-dimension="airport_proximity" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_002"
+     data-search="El hotel se ubica en la zona que da servicio al aeropuerto de Madrid-Barajas, dentro del radio de las terminales. Explicit statement of location within the airport&#x27;s terminal-service area.">
+  <div class="card-head">
+    <span class="id mono">EVID_009</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_022">CHUNK_022</a> — <a href="documents.html#DOC_008">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_005">IN_005</a> · <span class="tag">airport_proximity</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El hotel se ubica en la zona que da servicio al aeropuerto de Madrid-Barajas, dentro del radio de las terminales.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicit statement of location within the airport&#x27;s terminal-service area.</div>
+</div>
+
+<div class="card" id="EVID_010" data-filterable data-need="IN_005"
+     data-evidence-type="evidence" data-dimension="shuttle_or_transfer" data-scope="format"
+     data-strength="low" data-polarity="typical" data-entity="HOTEL_002"
+     data-search="Los hoteles de formato aeropuerto de este tipo suelen ofrecer o coordinar una conexión de shuttle hacia las terminales, aunque el detalle exacto de ese servicio para esta propiedad no se ha verificado de forma independiente. AUDIT CORRECTION (v0.3.1): textbook &#x27;hotels of this type usually offer X&#x27; pattern (&#x27;suelen ofrecer&#x27;), with the text itself admitting the property-specific detail is unverified. Reclassified scope=format, polarity=typical — not property-level existence evidence.">
+  <div class="card-head">
+    <span class="id mono">EVID_010</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-format"><span class="dot"></span>formato</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_023">CHUNK_023</a> — <a href="documents.html#DOC_008">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_005">IN_005</a> · <span class="tag">shuttle_or_transfer</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Los hoteles de formato aeropuerto de este tipo suelen ofrecer o coordinar una conexión de shuttle hacia las terminales, aunque el detalle exacto de ese servicio para esta propiedad no se ha verificado de forma independiente.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): textbook &#x27;hotels of this type usually offer X&#x27; pattern (&#x27;suelen ofrecer&#x27;), with the text itself admitting the property-specific detail is unverified. Reclassified scope=format, polarity=typical — not property-level existence evidence.</div>
+</div>
+
+<div class="card" id="EVID_011" data-filterable data-need="IN_001"
+     data-evidence-type="evidence" data-dimension="meeting_facilities" data-scope="property"
+     data-strength="high" data-polarity="absent" data-entity="HOTEL_002"
+     data-search="No dispone de salas de reuniones dimensionadas para congresos como las de un hotel ferial. Property-level negative finding: explicit, unambiguous statement that THIS property lacks congress-scale meeting rooms — high strength, directly on point.">
+  <div class="card-head">
+    <span class="id mono">EVID_011</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-absent"><span class="dot"></span>ausente</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_033">CHUNK_033</a> — <a href="documents.html#DOC_011">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«No dispone de salas de reuniones dimensionadas para congresos como las de un hotel ferial.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Property-level negative finding: explicit, unambiguous statement that THIS property lacks congress-scale meeting rooms — high strength, directly on point.</div>
+</div>
+
+<div class="card" id="EVID_012" data-filterable data-need="IN_001"
+     data-evidence-type="claim" data-dimension="meeting_facilities" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_002"
+     data-search="La relevancia de negocio de esta propiedad concreta es secundaria frente a su función principal de tránsito aeroportuario. Text explicitly says &#x27;esta propiedad concreta&#x27; — property-level, but a hedged assessment rather than a stated fact about a specific facility.">
+  <div class="card-head">
+    <span class="id mono">EVID_012</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_032">CHUNK_032</a> — <a href="documents.html#DOC_011">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«La relevancia de negocio de esta propiedad concreta es secundaria frente a su función principal de tránsito aeroportuario.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Text explicitly says &#x27;esta propiedad concreta&#x27; — property-level, but a hedged assessment rather than a stated fact about a specific facility.</div>
+</div>
+
+<div class="card" id="EVID_013" data-filterable data-need="IN_001"
+     data-evidence-type="claim" data-dimension="meeting_facilities" data-scope="brand"
+     data-strength="low" data-polarity="typical" data-entity="HOTEL_002"
+     data-search="La marca está ampliamente asociada a viajes de negocios y funcionales en su red europea. Explicitly brand-wide (&#x27;la marca... en su red europea&#x27;) and phrased as a general association, not a property-specific fact — brand/typical.">
+  <div class="card-head">
+    <span class="id mono">EVID_013</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-brand"><span class="dot"></span>marca</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_021">CHUNK_021</a> — <a href="documents.html#DOC_007">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«La marca está ampliamente asociada a viajes de negocios y funcionales en su red europea.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicitly brand-wide (&#x27;la marca... en su red europea&#x27;) and phrased as a general association, not a property-specific fact — brand/typical.</div>
+</div>
+
+<div class="card" id="EVID_014" data-filterable data-need="IN_005"
+     data-evidence-type="noise" data-dimension="shuttle_or_transfer" data-scope="format"
+     data-strength="low" data-polarity="typical" data-entity="HOTEL_002"
+     data-search="Esto es coherente con el uso típico de este tipo de propiedad como parada corta ligada a un vuelo. About dining framing, phrased as typical of &#x27;este tipo de propiedad&#x27; (format-level); not about a shuttle or transfer service specifically.">
+  <div class="card-head">
+    <span class="id mono">EVID_014</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-format"><span class="dot"></span>formato</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_035">CHUNK_035</a> — <a href="documents.html#DOC_012">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_005">IN_005</a> · <span class="tag">shuttle_or_transfer</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Esto es coherente con el uso típico de este tipo de propiedad como parada corta ligada a un vuelo.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">About dining framing, phrased as typical of &#x27;este tipo de propiedad&#x27; (format-level); not about a shuttle or transfer service specifically.</div>
+</div>
+
+<div class="card" id="EVID_015" data-filterable data-need="IN_003"
+     data-evidence-type="noise" data-dimension="beachfront_or_scenic" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_003"
+     data-search="La propiedad de Madrid se ubica en el Paseo de la Castellana, en el barrio de Salamanca, una de las zonas más exclusivas de la ciudad. Central-avenue location fact about this property; not a beachfront or scenic-view claim.">
+  <div class="card-head">
+    <span class="id mono">EVID_015</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_038">CHUNK_038</a> — <a href="documents.html#DOC_013">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">beachfront_or_scenic</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«La propiedad de Madrid se ubica en el Paseo de la Castellana, en el barrio de Salamanca, una de las zonas más exclusivas de la ciudad.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Central-avenue location fact about this property; not a beachfront or scenic-view claim.</div>
+</div>
+
+<div class="card" id="EVID_016" data-filterable data-need="IN_003"
+     data-evidence-type="claim" data-dimension="design" data-scope="brand"
+     data-strength="low" data-polarity="typical" data-entity="HOTEL_003"
+     data-search="El mensaje de marca de Grupo Gamma enfatiza interiores curados y de diseño individualizado en sus propiedades. Explicitly brand-wide messaging (&#x27;en sus propiedades&#x27;, plural), not a property-specific named-designer or verifiable design fact (contrast EVID_031).">
+  <div class="card-head">
+    <span class="id mono">EVID_016</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-brand"><span class="dot"></span>marca</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_044">CHUNK_044</a> — <a href="documents.html#DOC_015">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">design</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El mensaje de marca de Grupo Gamma enfatiza interiores curados y de diseño individualizado en sus propiedades.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicitly brand-wide messaging (&#x27;en sus propiedades&#x27;, plural), not a property-specific named-designer or verifiable design fact (contrast EVID_031).</div>
+</div>
+
+<div class="card" id="EVID_017" data-filterable data-need="IN_003"
+     data-evidence-type="inference" data-dimension="privacy" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_003"
+     data-search="La ubicación central en Salamanca, combinada con el énfasis de marca de Grupo Gamma en propiedades de lujo con diseño distintivo, es en general coherente con el tipo de posicionamiento que atrae a parejas que buscan una estancia ligada a una ocasión especial. The document itself frames this as a conclusion drawn from combining two facts about this specific property — textbook inference, property-level.">
+  <div class="card-head">
+    <span class="id mono">EVID_017</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_049">CHUNK_049</a> — <a href="documents.html#DOC_017">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">privacy</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«La ubicación central en Salamanca, combinada con el énfasis de marca de Grupo Gamma en propiedades de lujo con diseño distintivo, es en general coherente con el tipo de posicionamiento que atrae a parejas que buscan una estancia ligada a una ocasión especial.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">The document itself frames this as a conclusion drawn from combining two facts about this specific property — textbook inference, property-level.</div>
+</div>
+
+<div class="card" id="EVID_018" data-filterable data-need="IN_003"
+     data-evidence-type="inference" data-dimension="privacy" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_003"
+     data-search="Esta es una inferencia a partir del posicionamiento de marca, no una afirmación específica sobre paquetes o servicios románticos de la propiedad. The source document explicitly self-labels this as inference, about this property specifically.">
+  <div class="card-head">
+    <span class="id mono">EVID_018</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_050">CHUNK_050</a> — <a href="documents.html#DOC_017">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">privacy</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Esta es una inferencia a partir del posicionamiento de marca, no una afirmación específica sobre paquetes o servicios románticos de la propiedad.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">The source document explicitly self-labels this as inference, about this property specifically.</div>
+</div>
+
+<div class="card" id="EVID_019" data-filterable data-need="IN_002"
+     data-evidence-type="claim" data-dimension="wellness" data-scope="brand"
+     data-strength="low" data-polarity="typical" data-entity="HOTEL_003"
+     data-search="El posicionamiento de marca de Grupo Gamma enfatiza el bienestar y la gastronomía como pilares centrales de la experiencia del huésped. Explicitly brand-wide pillar statement; the same document admits Madrid-specific wellness details were not confirmed.">
+  <div class="card-head">
+    <span class="id mono">EVID_019</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-brand"><span class="dot"></span>marca</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_039">CHUNK_039</a> — <a href="documents.html#DOC_013">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">wellness</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El posicionamiento de marca de Grupo Gamma enfatiza el bienestar y la gastronomía como pilares centrales de la experiencia del huésped.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicitly brand-wide pillar statement; the same document admits Madrid-specific wellness details were not confirmed.</div>
+</div>
+
+<div class="card" id="EVID_020" data-filterable data-need="IN_003"
+     data-evidence-type="noise" data-dimension="beachfront_or_scenic" data-scope="locality"
+     data-strength="low" data-polarity="typical" data-entity="HOTEL_003"
+     data-search="El barrio de Salamanca es conocido en general por su comercio de lujo y su cercanía a atracciones culturales del centro de Madrid. AUDIT CORRECTION (v0.3.1): grammatical subject is &#x27;el barrio de Salamanca&#x27; (the neighbourhood), not the hotel — reclassified scope=locality. &#x27;Es conocido en general&#x27; is a typical-of-locality framing, not a property fact. Still noise for this dimension (shopping/culture, not scenery).">
+  <div class="card-head">
+    <span class="id mono">EVID_020</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-locality"><span class="dot"></span>localidad</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_052">CHUNK_052</a> — <a href="documents.html#DOC_018">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">beachfront_or_scenic</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El barrio de Salamanca es conocido en general por su comercio de lujo y su cercanía a atracciones culturales del centro de Madrid.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): grammatical subject is &#x27;el barrio de Salamanca&#x27; (the neighbourhood), not the hotel — reclassified scope=locality. &#x27;Es conocido en general&#x27; is a typical-of-locality framing, not a property fact. Still noise for this dimension (shopping/culture, not scenery).</div>
+</div>
+
+<div class="card" id="EVID_021" data-filterable data-need="IN_001"
+     data-evidence-type="evidence" data-dimension="meeting_facilities" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_004"
+     data-search="El hotel ofrece salones para eventos descritos en su propio sitio como adecuados para &#x27;private banquets, breakfasts, tastings or press conferences&#x27;, adaptables &#x27;to the style of any celebration, event or meeting&#x27;. Direct quote from the official site naming event-salon use cases, including meetings — concrete, property-specific, and verifiable.">
+  <div class="card-head">
+    <span class="id mono">EVID_021</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_067">CHUNK_067</a> — <a href="documents.html#DOC_023">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El hotel ofrece salones para eventos descritos en su propio sitio como adecuados para &#x27;private banquets, breakfasts, tastings or press conferences&#x27;, adaptables &#x27;to the style of any celebration, event or meeting&#x27;.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Direct quote from the official site naming event-salon use cases, including meetings — concrete, property-specific, and verifiable.</div>
+</div>
+
+<div class="card" id="EVID_022" data-filterable data-need="IN_001"
+     data-evidence-type="claim" data-dimension="meeting_facilities" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_004"
+     data-search="El propio sitio del hotel destaca su restaurante, describiendo &#x27;the best Mediterranean cuisine&#x27; e invitando a disfrutar de &#x27;the best brunch in the city&#x27; con una carta construida en torno a &#x27;excellence, tradition and creativity&#x27;. Pure superlative marketing language (&#x27;the best...&#x27;) from this property&#x27;s own site; textbook claim, not evidence, and not about meeting facilities at all.">
+  <div class="card-head">
+    <span class="id mono">EVID_022</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_064">CHUNK_064</a> — <a href="documents.html#DOC_022">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio sitio del hotel destaca su restaurante, describiendo &#x27;the best Mediterranean cuisine&#x27; e invitando a disfrutar de &#x27;the best brunch in the city&#x27; con una carta construida en torno a &#x27;excellence, tradition and creativity&#x27;.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Pure superlative marketing language (&#x27;the best...&#x27;) from this property&#x27;s own site; textbook claim, not evidence, and not about meeting facilities at all.</div>
+</div>
+
+<div class="card" id="EVID_023" data-filterable data-need="IN_001"
+     data-evidence-type="evidence" data-dimension="IFEMA_proximity" data-scope="property"
+     data-strength="high" data-polarity="absent" data-entity="HOTEL_004"
+     data-search="Esto lo sitúa en el distrito central de negocio y comercio de Madrid, más que cerca del aeropuerto o de IFEMA. Property-level negative finding: explicit statement that THIS hotel is NOT near IFEMA/the airport — high strength, directly on point.">
+  <div class="card-head">
+    <span class="id mono">EVID_023</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-absent"><span class="dot"></span>ausente</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_059">CHUNK_059</a> — <a href="documents.html#DOC_020">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">IFEMA_proximity</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Esto lo sitúa en el distrito central de negocio y comercio de Madrid, más que cerca del aeropuerto o de IFEMA.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Property-level negative finding: explicit statement that THIS hotel is NOT near IFEMA/the airport — high strength, directly on point.</div>
+</div>
+
+<div class="card" id="EVID_024" data-filterable data-need="IN_005"
+     data-evidence-type="noise" data-dimension="airport_proximity" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_004"
+     data-search="El hotel se encuentra próximo al Parque del Retiro y a las calles comerciales de la &#x27;Golden Mile&#x27; de Salamanca, según la descripción del propio hotel. About this property&#x27;s proximity to a park and shopping streets, not the airport.">
+  <div class="card-head">
+    <span class="id mono">EVID_024</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_058">CHUNK_058</a> — <a href="documents.html#DOC_020">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_005">IN_005</a> · <span class="tag">airport_proximity</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El hotel se encuentra próximo al Parque del Retiro y a las calles comerciales de la &#x27;Golden Mile&#x27; de Salamanca, según la descripción del propio hotel.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">About this property&#x27;s proximity to a park and shopping streets, not the airport.</div>
+</div>
+
+<div class="card" id="EVID_025" data-filterable data-need="IN_003"
+     data-evidence-type="noise" data-dimension="design" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_004"
+     data-search="El edificio está catalogado y protegido como parte del patrimonio arquitectónico de Madrid. Heritage-protection status of this building, not an interior/romantic-design fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_025</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_057">CHUNK_057</a> — <a href="documents.html#DOC_019">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">design</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El edificio está catalogado y protegido como parte del patrimonio arquitectónico de Madrid.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Heritage-protection status of this building, not an interior/romantic-design fact.</div>
+</div>
+
+<div class="card" id="EVID_026" data-filterable data-need="IN_001"
+     data-evidence-type="claim" data-dimension="meeting_facilities" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_004"
+     data-search="El propio material del hotel enfatiza su larga historia y el estatus de protección arquitectónica del edificio como parte del patrimonio de Madrid. Historical/heritage narrative about this property, not an operational business-facility fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_026</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_070">CHUNK_070</a> — <a href="documents.html#DOC_024">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio material del hotel enfatiza su larga historia y el estatus de protección arquitectónica del edificio como parte del patrimonio de Madrid.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Historical/heritage narrative about this property, not an operational business-facility fact.</div>
+</div>
+
+<div class="card" id="EVID_027" data-filterable data-need="IN_004"
+     data-evidence-type="evidence" data-dimension="pool" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_005"
+     data-search="El propio sitio del hotel lista una piscina climatizada, sauna, una terraza con tumbonas y un gimnasio, además de Wi-Fi gratuito, entre sus instalaciones. Direct, itemized list of confirmed facilities including a pool, from this property&#x27;s own site.">
+  <div class="card-head">
+    <span class="id mono">EVID_027</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_082">CHUNK_082</a> — <a href="documents.html#DOC_028">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">pool</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio sitio del hotel lista una piscina climatizada, sauna, una terraza con tumbonas y un gimnasio, además de Wi-Fi gratuito, entre sus instalaciones.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Direct, itemized list of confirmed facilities including a pool, from this property&#x27;s own site.</div>
+</div>
+
+<div class="card" id="EVID_028" data-filterable data-need="IN_004"
+     data-evidence-type="evidence" data-dimension="pool" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_005"
+     data-search="El sitio señala también un horario de piscina infantil de 14:00 a 17:00, junto a una categoría general &#x27;For the Whole Family&#x27; usada en varias propiedades del grupo. Explicit, specific children&#x27;s pool hours for this property — a concrete operational fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_028</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_083">CHUNK_083</a> — <a href="documents.html#DOC_028">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">pool</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El sitio señala también un horario de piscina infantil de 14:00 a 17:00, junto a una categoría general &#x27;For the Whole Family&#x27; usada en varias propiedades del grupo.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicit, specific children&#x27;s pool hours for this property — a concrete operational fact.</div>
+</div>
+
+<div class="card" id="EVID_029" data-filterable data-need="IN_004"
+     data-evidence-type="inference" data-dimension="kids_club" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_005"
+     data-search="El sitio señala también un horario de piscina infantil de 14:00 a 17:00, junto a una categoría general &#x27;For the Whole Family&#x27; usada en varias propiedades del grupo. A children&#x27;s pool schedule and a generic category label do not themselves state that a supervised kids&#x27; club/programme exists — that conclusion requires inference. Kept property-scoped since the pool hours are this property&#x27;s own.">
+  <div class="card-head">
+    <span class="id mono">EVID_029</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_083">CHUNK_083</a> — <a href="documents.html#DOC_028">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">kids_club</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El sitio señala también un horario de piscina infantil de 14:00 a 17:00, junto a una categoría general &#x27;For the Whole Family&#x27; usada en varias propiedades del grupo.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">A children&#x27;s pool schedule and a generic category label do not themselves state that a supervised kids&#x27; club/programme exists — that conclusion requires inference. Kept property-scoped since the pool hours are this property&#x27;s own.</div>
+</div>
+
+<div class="card" id="EVID_030" data-filterable data-need="IN_004"
+     data-evidence-type="inference" data-dimension="room_size" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_005"
+     data-search="La propiedad lista nueve categorías de habitación en su propio sitio, desde &#x27;Deluxe&#x27; hasta &#x27;Royal Suite&#x27;, con capacidad de entre dos y cinco huéspedes. AUDIT CORRECTION (v0.3.1): guest-capacity numbers (2-5 pax) do NOT directly establish room size/spaciousness — occupancy limits are adjacent to but not proof of room_size (e.g. they say nothing about square metres or comfort). Downgraded from evidence/medium to inference/low. This fact may separately support family-suitability at the entity level, but family_facilities is an abstract outcome and not a valid direct annotation target — see docs/methodology.md.">
+  <div class="card-head">
+    <span class="id mono">EVID_030</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_079">CHUNK_079</a> — <a href="documents.html#DOC_027">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">room_size</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«La propiedad lista nueve categorías de habitación en su propio sitio, desde &#x27;Deluxe&#x27; hasta &#x27;Royal Suite&#x27;, con capacidad de entre dos y cinco huéspedes.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): guest-capacity numbers (2-5 pax) do NOT directly establish room size/spaciousness — occupancy limits are adjacent to but not proof of room_size (e.g. they say nothing about square metres or comfort). Downgraded from evidence/medium to inference/low. This fact may separately support family-suitability at the entity level, but family_facilities is an abstract outcome and not a valid direct annotation target — see docs/methodology.md.</div>
+</div>
+
+<div class="card" id="EVID_031" data-filterable data-need="IN_003"
+     data-evidence-type="evidence" data-dimension="design" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_005"
+     data-search="Las habitaciones se describen con vistas a la ciudad, y los interiores fueron diseñados por un diseñador español de renombre según el propio material del hotel. Named designer is a concrete, checkable, property-specific design fact — the strongest &#x27;design&#x27; evidence item in this corpus.">
+  <div class="card-head">
+    <span class="id mono">EVID_031</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_080">CHUNK_080</a> — <a href="documents.html#DOC_027">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">design</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Las habitaciones se describen con vistas a la ciudad, y los interiores fueron diseñados por un diseñador español de renombre según el propio material del hotel.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Named designer is a concrete, checkable, property-specific design fact — the strongest &#x27;design&#x27; evidence item in this corpus.</div>
+</div>
+
+<div class="card" id="EVID_032" data-filterable data-need="IN_003"
+     data-evidence-type="claim" data-dimension="design" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_005"
+     data-search="Hotel Epsilon ocupa un edificio emblemático de la Plaza de España, descrito en el propio sitio del hotel como &#x27;one of the most iconic buildings in the capital&#x27;. &#x27;One of the most iconic buildings&#x27; is a promotional superlative about this specific building, not itself a design/romance-relevant fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_032</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_073">CHUNK_073</a> — <a href="documents.html#DOC_025">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">design</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Hotel Epsilon ocupa un edificio emblemático de la Plaza de España, descrito en el propio sitio del hotel como &#x27;one of the most iconic buildings in the capital&#x27;.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">&#x27;One of the most iconic buildings&#x27; is a promotional superlative about this specific building, not itself a design/romance-relevant fact.</div>
+</div>
+
+<div class="card" id="EVID_033" data-filterable data-need="IN_004"
+     data-evidence-type="inference" data-dimension="kids_club" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_005"
+     data-search="Aunque el propio sitio del hotel enfatiza parejas, spa y experiencias premium más que un posicionamiento familiar explícito, sí lista un horario definido de piscina infantil y una categoría familiar general. The document&#x27;s own reasoning step, weighing conflicting signals about this property to reach a plausibility judgment — not a bare stated fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_033</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_085">CHUNK_085</a> — <a href="documents.html#DOC_029">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">kids_club</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Aunque el propio sitio del hotel enfatiza parejas, spa y experiencias premium más que un posicionamiento familiar explícito, sí lista un horario definido de piscina infantil y una categoría familiar general.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">The document&#x27;s own reasoning step, weighing conflicting signals about this property to reach a plausibility judgment — not a bare stated fact.</div>
+</div>
+
+<div class="card" id="EVID_034" data-filterable data-need="IN_001"
+     data-evidence-type="noise" data-dimension="IFEMA_proximity" data-scope="locality"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_005"
+     data-search="Plaza de España se encuentra cerca de calles comerciales y de puntos de interés cultural del centro de Madrid, accesibles a pie. AUDIT CORRECTION (v0.3.1): grammatical subject is &#x27;Plaza de España&#x27; (the landmark/locality), not the hotel — reclassified scope=locality. States a concrete (not hedged) fact about the square, hence polarity=exists rather than typical. Unrelated to IFEMA.">
+  <div class="card-head">
+    <span class="id mono">EVID_034</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-locality"><span class="dot"></span>localidad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_088">CHUNK_088</a> — <a href="documents.html#DOC_030">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">IFEMA_proximity</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Plaza de España se encuentra cerca de calles comerciales y de puntos de interés cultural del centro de Madrid, accesibles a pie.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): grammatical subject is &#x27;Plaza de España&#x27; (the landmark/locality), not the hotel — reclassified scope=locality. States a concrete (not hedged) fact about the square, hence polarity=exists rather than typical. Unrelated to IFEMA.</div>
+</div>
+
+<div class="card" id="EVID_035" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="wellness" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_006"
+     data-search="El propio sitio del hotel indica que su zona de bienestar ocupa más de 1.300 metros cuadrados, incluyendo spa, zona de belleza y gimnasio. A specific stated area (1,300+ sqm) and named facility sections, from this property&#x27;s own site — the strongest wellness evidence in the corpus.">
+  <div class="card-head">
+    <span class="id mono">EVID_035</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_100">CHUNK_100</a> — <a href="documents.html#DOC_034">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">wellness</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio sitio del hotel indica que su zona de bienestar ocupa más de 1.300 metros cuadrados, incluyendo spa, zona de belleza y gimnasio.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">A specific stated area (1,300+ sqm) and named facility sections, from this property&#x27;s own site — the strongest wellness evidence in the corpus.</div>
+</div>
+
+<div class="card" id="EVID_036" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="quiet_environment" data-scope="property"
+     data-strength="medium" data-polarity="exists" data-entity="HOTEL_006"
+     data-search="El hotel se sitúa en el paseo marítimo de Marina Botafoch, en Ibiza ciudad. Subject is &#x27;el hotel&#x27; — a property-level location fact; supports the dimension only indirectly (location, not an explicit quiet-claim).">
+  <div class="card-head">
+    <span class="id mono">EVID_036</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_094">CHUNK_094</a> — <a href="documents.html#DOC_032">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El hotel se sitúa en el paseo marítimo de Marina Botafoch, en Ibiza ciudad.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Subject is &#x27;el hotel&#x27; — a property-level location fact; supports the dimension only indirectly (location, not an explicit quiet-claim).</div>
+</div>
+
+<div class="card" id="EVID_037" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="quiet_environment" data-scope="property"
+     data-strength="medium" data-polarity="exists" data-entity="HOTEL_006"
+     data-search="Esto lo sitúa dentro del núcleo urbano principal de Ibiza, en lugar de en una de las zonas costeras más alejadas o con mayor concentración de vida nocturna de la isla. &#x27;Esto&#x27; refers back to the hotel&#x27;s own location — property-level, explicit contrast with nightlife-dense zones, though not itself an acoustic/quiet fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_037</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_095">CHUNK_095</a> — <a href="documents.html#DOC_032">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Esto lo sitúa dentro del núcleo urbano principal de Ibiza, en lugar de en una de las zonas costeras más alejadas o con mayor concentración de vida nocturna de la isla.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">&#x27;Esto&#x27; refers back to the hotel&#x27;s own location — property-level, explicit contrast with nightlife-dense zones, though not itself an acoustic/quiet fact.</div>
+</div>
+
+<div class="card" id="EVID_038" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="adults_oriented" data-scope="property"
+     data-strength="medium" data-polarity="exists" data-entity="HOTEL_006"
+     data-search="El perfil de huésped &#x27;adults-oriented&#x27; del hotel refuerza este posicionamiento de desconexión. AUDIT CORRECTION (v0.3.1): this is &#x27;adults-oriented&#x27; POSITIONING evidence, not an &#x27;adults-only&#x27; RESTRICTION — the two are not equivalent (see docs/methodology.md, &#x27;adults_orientation sub-structure&#x27;). polarity=exists reflects that the positioning statement itself exists/is stated, not that an age-restriction policy exists. No annotation in this corpus currently claims an explicit adults-only policy for any entity — a documented corpus limitation, not an oversight.">
+  <div class="card-head">
+    <span class="id mono">EVID_038</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_105">CHUNK_105</a> — <a href="documents.html#DOC_035">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">adults_oriented</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El perfil de huésped &#x27;adults-oriented&#x27; del hotel refuerza este posicionamiento de desconexión.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): this is &#x27;adults-oriented&#x27; POSITIONING evidence, not an &#x27;adults-only&#x27; RESTRICTION — the two are not equivalent (see docs/methodology.md, &#x27;adults_orientation sub-structure&#x27;). polarity=exists reflects that the positioning statement itself exists/is stated, not that an age-restriction policy exists. No annotation in this corpus currently claims an explicit adults-only policy for any entity — a documented corpus limitation, not an oversight.</div>
+</div>
+
+<div class="card" id="EVID_039" data-filterable data-need="IN_003"
+     data-evidence-type="claim" data-dimension="beachfront_or_scenic" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_006"
+     data-search="Hotel Zeta es una propiedad &#x27;5-Star Grand Luxe&#x27; según su propio sitio, posicionada como &#x27;the epitome of Mediterranean indulgence&#x27; AUDIT CORRECTION (v0.3.1) — granularity split: the original span covered the whole sentence, mixing promotional superlative with a concrete views fact. Narrowed to just the superlative portion (claim); the concrete &#x27;vistas hacia Formentera y el casco antiguo de Ibiza&#x27; fact is now its own annotation, EVID_062.">
+  <div class="card-head">
+    <span class="id mono">EVID_039</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_091">CHUNK_091</a> — <a href="documents.html#DOC_031">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">beachfront_or_scenic</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Hotel Zeta es una propiedad &#x27;5-Star Grand Luxe&#x27; según su propio sitio, posicionada como &#x27;the epitome of Mediterranean indulgence&#x27;»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1) — granularity split: the original span covered the whole sentence, mixing promotional superlative with a concrete views fact. Narrowed to just the superlative portion (claim); the concrete &#x27;vistas hacia Formentera y el casco antiguo de Ibiza&#x27; fact is now its own annotation, EVID_062.</div>
+</div>
+
+<div class="card" id="EVID_040" data-filterable data-need="IN_003"
+     data-evidence-type="noise" data-dimension="design" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_006"
+     data-search="El hotel ha recibido reconocimientos de Condé Nast Traveler, la Guía Michelin (por su restaurante), TripAdvisor y Forbes Travel Guide, según su propio material. General prestige awards for this property, not specifically about interior design or romantic atmosphere.">
+  <div class="card-head">
+    <span class="id mono">EVID_040</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_092">CHUNK_092</a> — <a href="documents.html#DOC_031">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">design</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El hotel ha recibido reconocimientos de Condé Nast Traveler, la Guía Michelin (por su restaurante), TripAdvisor y Forbes Travel Guide, según su propio material.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">General prestige awards for this property, not specifically about interior design or romantic atmosphere.</div>
+</div>
+
+<div class="card" id="EVID_041" data-filterable data-need="IN_002"
+     data-evidence-type="inference" data-dimension="quiet_environment" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_006"
+     data-search="Esto es coherente con un perfil de huésped que busca relajación dentro de Ibiza ciudad, en lugar de las zonas de mayor vida nocturna de la isla. A coherence judgment about this property&#x27;s guest profile, not itself a directly observable fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_041</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_104">CHUNK_104</a> — <a href="documents.html#DOC_035">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Esto es coherente con un perfil de huésped que busca relajación dentro de Ibiza ciudad, en lugar de las zonas de mayor vida nocturna de la isla.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">A coherence judgment about this property&#x27;s guest profile, not itself a directly observable fact.</div>
+</div>
+
+<div class="card" id="EVID_042" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="quiet_environment" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_007"
+     data-search="Hotel Eta se ubica en Santa Eulalia del Río, Ibiza, según el propio sitio del hotel. AUDIT CORRECTION (v0.3.1): a street address alone does not establish quietness — it only establishes location. Downgraded strength/relevance from medium/medium to low/low; kept as weak locational context, not as quietness evidence. The actual quietness claim is EVID_043.">
+  <div class="card-head">
+    <span class="id mono">EVID_042</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_109">CHUNK_109</a> — <a href="documents.html#DOC_037">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Hotel Eta se ubica en Santa Eulalia del Río, Ibiza, según el propio sitio del hotel.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): a street address alone does not establish quietness — it only establishes location. Downgraded strength/relevance from medium/medium to low/low; kept as weak locational context, not as quietness evidence. The actual quietness claim is EVID_043.</div>
+</div>
+
+<div class="card" id="EVID_043" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="quiet_environment" data-scope="locality"
+     data-strength="medium" data-polarity="typical" data-entity="HOTEL_007"
+     data-search="Santa Eulalia está generalmente asociada a un ambiente más tranquilo que otras localidades costeras de Ibiza con mayor concentración de vida nocturna. AUDIT CORRECTION (v0.3.1): subject is &#x27;Santa Eulalia&#x27; (the locality), and &#x27;generalmente asociada&#x27; is explicitly a typicality hedge, not a directly observed property-level quiet condition. Reclassified scope=locality, polarity=typical; relevance downgraded from high to medium to reflect that this is locality-level context, not a property-specific claim.">
+  <div class="card-head">
+    <span class="id mono">EVID_043</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-locality"><span class="dot"></span>localidad</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_113">CHUNK_113</a> — <a href="documents.html#DOC_038">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Santa Eulalia está generalmente asociada a un ambiente más tranquilo que otras localidades costeras de Ibiza con mayor concentración de vida nocturna.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): subject is &#x27;Santa Eulalia&#x27; (the locality), and &#x27;generalmente asociada&#x27; is explicitly a typicality hedge, not a directly observed property-level quiet condition. Reclassified scope=locality, polarity=typical; relevance downgraded from high to medium to reflect that this is locality-level context, not a property-specific claim.</div>
+</div>
+
+<div class="card" id="EVID_044" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="wellness" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_007"
+     data-search="El propio sitio del hotel confirma la existencia de una sección de bienestar/spa como parte de su oferta. Confirms a wellness/spa section exists for this property, but with no size/treatment detail — deliberately low strength, matching the document&#x27;s own admitted gap.">
+  <div class="card-head">
+    <span class="id mono">EVID_044</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_118">CHUNK_118</a> — <a href="documents.html#DOC_040">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">wellness</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio sitio del hotel confirma la existencia de una sección de bienestar/spa como parte de su oferta.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Confirms a wellness/spa section exists for this property, but with no size/treatment detail — deliberately low strength, matching the document&#x27;s own admitted gap.</div>
+</div>
+
+<div class="card" id="EVID_045" data-filterable data-need="IN_002"
+     data-evidence-type="claim" data-dimension="quiet_environment" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_007"
+     data-search="La propiedad se describe a sí misma como situada en &#x27;a peaceful, central setting ideal for exploring the island&#x27;. This property&#x27;s own self-description; &#x27;peaceful&#x27; is a soft, unquantified descriptor with no attached operational fact — a claim, not evidence.">
+  <div class="card-head">
+    <span class="id mono">EVID_045</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_110">CHUNK_110</a> — <a href="documents.html#DOC_037">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«La propiedad se describe a sí misma como situada en &#x27;a peaceful, central setting ideal for exploring the island&#x27;.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">This property&#x27;s own self-description; &#x27;peaceful&#x27; is a soft, unquantified descriptor with no attached operational fact — a claim, not evidence.</div>
+</div>
+
+<div class="card" id="EVID_046" data-filterable data-need="IN_002"
+     data-evidence-type="noise" data-dimension="adults_oriented" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_007"
+     data-search="El nombre y el posicionamiento del hotel giran explícitamente en torno al bienestar, y su propia descripción como un entorno &#x27;peaceful&#x27; y &#x27;central&#x27; refuerza una experiencia orientada al descanso más que a la vida nocturna. About this property&#x27;s wellness positioning generally; states nothing about an age restriction or adults-only/adults-oriented policy specifically.">
+  <div class="card-head">
+    <span class="id mono">EVID_046</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_121">CHUNK_121</a> — <a href="documents.html#DOC_041">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">adults_oriented</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El nombre y el posicionamiento del hotel giran explícitamente en torno al bienestar, y su propia descripción como un entorno &#x27;peaceful&#x27; y &#x27;central&#x27; refuerza una experiencia orientada al descanso más que a la vida nocturna.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">About this property&#x27;s wellness positioning generally; states nothing about an age restriction or adults-only/adults-oriented policy specifically.</div>
+</div>
+
+<div class="card" id="EVID_047" data-filterable data-need="IN_003"
+     data-evidence-type="evidence" data-dimension="beachfront_or_scenic" data-scope="property"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_008"
+     data-search="Hotel Theta se ubica en Talamanca, Ibiza, según el propio sitio del hotel, que describe la propiedad como &#x27;ideally positioned on the shores of Talamanca Bay&#x27; con acceso directo a la playa. Verified address plus explicit direct-beach-access statement for this property — concrete and checkable.">
+  <div class="card-head">
+    <span class="id mono">EVID_047</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_127">CHUNK_127</a> — <a href="documents.html#DOC_043">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">beachfront_or_scenic</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Hotel Theta se ubica en Talamanca, Ibiza, según el propio sitio del hotel, que describe la propiedad como &#x27;ideally positioned on the shores of Talamanca Bay&#x27; con acceso directo a la playa.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Verified address plus explicit direct-beach-access statement for this property — concrete and checkable.</div>
+</div>
+
+<div class="card" id="EVID_048" data-filterable data-need="IN_003"
+     data-evidence-type="evidence" data-dimension="beachfront_or_scenic" data-scope="property"
+     data-strength="medium" data-polarity="exists" data-entity="HOTEL_008"
+     data-search="El propio sitio del hotel describe sus &#x27;Rooms &amp; Suites&#x27; con vistas al mar en muchos casos, invitando a los huéspedes a &#x27;enjoy a perfect sunset from the comfort of your room&#x27;. Explicit sea-view claim for this property, hedged by &#x27;en muchos casos&#x27; (not all rooms) — medium strength.">
+  <div class="card-head">
+    <span class="id mono">EVID_048</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_133">CHUNK_133</a> — <a href="documents.html#DOC_045">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">beachfront_or_scenic</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio sitio del hotel describe sus &#x27;Rooms &amp; Suites&#x27; con vistas al mar en muchos casos, invitando a los huéspedes a &#x27;enjoy a perfect sunset from the comfort of your room&#x27;.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicit sea-view claim for this property, hedged by &#x27;en muchos casos&#x27; (not all rooms) — medium strength.</div>
+</div>
+
+<div class="card" id="EVID_049" data-filterable data-need="IN_003"
+     data-evidence-type="claim" data-dimension="design" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_008"
+     data-search="Es una propiedad de cinco estrellas dentro de la colección Grupo Theta, con certificación de Small Luxury Hotels (SLH) y reconocimiento de Forbes Travel Guide. Prestige/certification signaling for this property, not a design or romantic-atmosphere fact per se.">
+  <div class="card-head">
+    <span class="id mono">EVID_049</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_128">CHUNK_128</a> — <a href="documents.html#DOC_043">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">design</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Es una propiedad de cinco estrellas dentro de la colección Grupo Theta, con certificación de Small Luxury Hotels (SLH) y reconocimiento de Forbes Travel Guide.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Prestige/certification signaling for this property, not a design or romantic-atmosphere fact per se.</div>
+</div>
+
+<div class="card" id="EVID_050" data-filterable data-need="IN_003"
+     data-evidence-type="inference" data-dimension="privacy" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_008"
+     data-search="La combinación de un entorno de playa, habitaciones con vistas al mar comercializadas explícitamente en torno al atardecer, y una marca internacional de diseño es en general coherente con una estancia orientada a una ocasión especial en pareja. Explicitly a synthesis across three separate facts about this property to reach a couple-fit conclusion — the document&#x27;s own inference.">
+  <div class="card-head">
+    <span class="id mono">EVID_050</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_140">CHUNK_140</a> — <a href="documents.html#DOC_047">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">privacy</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«La combinación de un entorno de playa, habitaciones con vistas al mar comercializadas explícitamente en torno al atardecer, y una marca internacional de diseño es en general coherente con una estancia orientada a una ocasión especial en pareja.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicitly a synthesis across three separate facts about this property to reach a couple-fit conclusion — the document&#x27;s own inference.</div>
+</div>
+
+<div class="card" id="EVID_051" data-filterable data-need="IN_003"
+     data-evidence-type="inference" data-dimension="privacy" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_008"
+     data-search="Esta es una inferencia a partir del posicionamiento declarado de la propiedad, no una afirmación sobre paquetes románticos específicos. Source document explicitly self-labels this as inference, about this property.">
+  <div class="card-head">
+    <span class="id mono">EVID_051</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_141">CHUNK_141</a> — <a href="documents.html#DOC_047">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">privacy</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Esta es una inferencia a partir del posicionamiento declarado de la propiedad, no una afirmación sobre paquetes románticos específicos.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Source document explicitly self-labels this as inference, about this property.</div>
+</div>
+
+<div class="card" id="EVID_052" data-filterable data-need="IN_003"
+     data-evidence-type="noise" data-dimension="design" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_008"
+     data-search="El hotel opera varios espacios gastronómicos según su propio sitio: un restaurante de la marca, otros dos restaurantes y una terraza de playa, descrita con &#x27;creative cocktails .. About this property&#x27;s dining venues, unrelated to design/romance. NOTE: this chunk is also affected by a known sentence-splitting artifact (see methodology.md, document quality audit) — the quoted phrase is cut off mid-quote.">
+  <div class="card-head">
+    <span class="id mono">EVID_052</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_136">CHUNK_136</a> — <a href="documents.html#DOC_046">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">design</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El hotel opera varios espacios gastronómicos según su propio sitio: un restaurante de la marca, otros dos restaurantes y una terraza de playa, descrita con &#x27;creative cocktails ..»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">About this property&#x27;s dining venues, unrelated to design/romance. NOTE: this chunk is also affected by a known sentence-splitting artifact (see methodology.md, document quality audit) — the quoted phrase is cut off mid-quote.</div>
+</div>
+
+<div class="card" id="EVID_053" data-filterable data-need="IN_004"
+     data-evidence-type="evidence" data-dimension="kids_club" data-scope="format"
+     data-strength="medium" data-polarity="typical" data-entity="HOTEL_009"
+     data-search="Los hoteles de formato resort de Grupo Iota se posicionan habitualmente en torno al viaje familiar, incluyendo generalmente actividades infantiles supervisadas y zonas de piscina orientadas a familias como parte de la infraestructura del resort. AUDIT CORRECTION (v0.3.1): explicitly format-level, not property-level (per audit note). &#x27;Se posicionan habitualmente... generalmente&#x27; is the textbook &#x27;hotels of this type usually offer X&#x27; pattern. Reclassified scope=format, polarity=typical; relevance downgraded from high to medium since this is not confirmed for this specific property.">
+  <div class="card-head">
+    <span class="id mono">EVID_053</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-format"><span class="dot"></span>formato</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_158">CHUNK_158</a> — <a href="documents.html#DOC_053">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">kids_club</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Los hoteles de formato resort de Grupo Iota se posicionan habitualmente en torno al viaje familiar, incluyendo generalmente actividades infantiles supervisadas y zonas de piscina orientadas a familias como parte de la infraestructura del resort.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): explicitly format-level, not property-level (per audit note). &#x27;Se posicionan habitualmente... generalmente&#x27; is the textbook &#x27;hotels of this type usually offer X&#x27; pattern. Reclassified scope=format, polarity=typical; relevance downgraded from high to medium since this is not confirmed for this specific property.</div>
+</div>
+
+<div class="card" id="EVID_054" data-filterable data-need="IN_004"
+     data-evidence-type="evidence" data-dimension="pool" data-scope="format"
+     data-strength="medium" data-polarity="typical" data-entity="HOTEL_009"
+     data-search="Las propiedades de formato resort de este segmento suelen incluir varias piscinas, una zona infantil y opciones de restauración en régimen de todo incluido o media pensión. AUDIT CORRECTION (v0.3.1): explicitly format-level, not property-level (per audit note). &#x27;Suelen incluir&#x27; is the textbook &#x27;hotels of this type usually offer X&#x27; pattern. Reclassified scope=format, polarity=typical; relevance downgraded from high to medium.">
+  <div class="card-head">
+    <span class="id mono">EVID_054</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-format"><span class="dot"></span>formato</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_155">CHUNK_155</a> — <a href="documents.html#DOC_052">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">pool</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Las propiedades de formato resort de este segmento suelen incluir varias piscinas, una zona infantil y opciones de restauración en régimen de todo incluido o media pensión.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): explicitly format-level, not property-level (per audit note). &#x27;Suelen incluir&#x27; is the textbook &#x27;hotels of this type usually offer X&#x27; pattern. Reclassified scope=format, polarity=typical; relevance downgraded from high to medium.</div>
+</div>
+
+<div class="card" id="EVID_055" data-filterable data-need="IN_001"
+     data-evidence-type="evidence" data-dimension="meeting_facilities" data-scope="property"
+     data-strength="medium" data-polarity="absent" data-entity="HOTEL_009"
+     data-search="Se posiciona como una propiedad de formato resort, generalmente orientada a estancias de varios días más que a viajes de negocio cortos. &#x27;Se posiciona&#x27; refers to this property itself (though using resort-format language); explicit contrast between resort format and short business trips — property-level, negative, medium strength since it&#x27;s a general positioning statement rather than a specific facility fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_055</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-absent"><span class="dot"></span>ausente</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_147">CHUNK_147</a> — <a href="documents.html#DOC_049">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_001">IN_001</a> · <span class="tag">meeting_facilities</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Se posiciona como una propiedad de formato resort, generalmente orientada a estancias de varios días más que a viajes de negocio cortos.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">&#x27;Se posiciona&#x27; refers to this property itself (though using resort-format language); explicit contrast between resort format and short business trips — property-level, negative, medium strength since it&#x27;s a general positioning statement rather than a specific facility fact.</div>
+</div>
+
+<div class="card" id="EVID_056" data-filterable data-need="IN_002"
+     data-evidence-type="noise" data-dimension="quiet_environment" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_009"
+     data-search="Este posicionamiento favorece el acceso directo a la playa y la infraestructura de ocio en el propio complejo, frente a una ubicación en el centro de Ibiza ciudad. About this property&#x27;s on-site leisure infrastructure and beach access, not about quiet/seclusion.">
+  <div class="card-head">
+    <span class="id mono">EVID_056</span>
+    <span class="badge type-noise"><span class="dot"></span>ruido</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_150">CHUNK_150</a> — <a href="documents.html#DOC_050">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Este posicionamiento favorece el acceso directo a la playa y la infraestructura de ocio en el propio complejo, frente a una ubicación en el centro de Ibiza ciudad.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">About this property&#x27;s on-site leisure infrastructure and beach access, not about quiet/seclusion.</div>
+</div>
+
+<div class="card" id="EVID_057" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="quiet_environment" data-scope="locality"
+     data-strength="high" data-polarity="typical" data-entity="HOTEL_010"
+     data-search="Playa d&#x27;en Bossa es una de las zonas costeras de Ibiza con mayor concentración de vida nocturna y ocio. AUDIT CORRECTION (v0.3.1): subject is &#x27;Playa d&#x27;en Bossa&#x27; (the locality), not the hotel building — reclassified scope=locality, polarity=typical (describes what generally characterizes this locality). Still a strong, negative, directly-on-point finding for relaxation — the correction is about scope, not about downgrading its evidentiary value.">
+  <div class="card-head">
+    <span class="id mono">EVID_057</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-locality"><span class="dot"></span>localidad</span> <span class="badge pol-typical"><span class="dot"></span>típico</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_167">CHUNK_167</a> — <a href="documents.html#DOC_056">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Playa d&#x27;en Bossa es una de las zonas costeras de Ibiza con mayor concentración de vida nocturna y ocio.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): subject is &#x27;Playa d&#x27;en Bossa&#x27; (the locality), not the hotel building — reclassified scope=locality, polarity=typical (describes what generally characterizes this locality). Still a strong, negative, directly-on-point finding for relaxation — the correction is about scope, not about downgrading its evidentiary value.</div>
+</div>
+
+<div class="card" id="EVID_058" data-filterable data-need="IN_002"
+     data-evidence-type="evidence" data-dimension="quiet_environment" data-scope="brand"
+     data-strength="high" data-polarity="exists" data-entity="HOTEL_010"
+     data-search="El propio sitio de la marca hace referencia a &#x27;hotel club-crawls&#x27; y a una sección de &#x27;Bars &amp; Nightlife&#x27; en su navegación, coherente con un conjunto de amenidades orientado al entretenimiento. AUDIT CORRECTION (v0.3.1): text explicitly says &#x27;el propio sitio DE LA MARCA&#x27; (the brand&#x27;s own site) — reclassified scope=brand. polarity=exists (not typical) because concrete named features are stated to exist on the brand&#x27;s site, not hedged as &#x27;usually&#x27; — negative for relaxation, strong, but brand- not property-confirmed.">
+  <div class="card-head">
+    <span class="id mono">EVID_058</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-brand"><span class="dot"></span>marca</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-high"><span class="dot"></span>fuerza: alta</span> <span class="badge rel-none"><span class="dot"></span>relevancia: ninguna</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_173">CHUNK_173</a> — <a href="documents.html#DOC_058">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio sitio de la marca hace referencia a &#x27;hotel club-crawls&#x27; y a una sección de &#x27;Bars &amp; Nightlife&#x27; en su navegación, coherente con un conjunto de amenidades orientado al entretenimiento.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">AUDIT CORRECTION (v0.3.1): text explicitly says &#x27;el propio sitio DE LA MARCA&#x27; (the brand&#x27;s own site) — reclassified scope=brand. polarity=exists (not typical) because concrete named features are stated to exist on the brand&#x27;s site, not hedged as &#x27;usually&#x27; — negative for relaxation, strong, but brand- not property-confirmed.</div>
+</div>
+
+<div class="card" id="EVID_059" data-filterable data-need="IN_004"
+     data-evidence-type="evidence" data-dimension="kids_club" data-scope="brand"
+     data-strength="medium" data-polarity="exists" data-entity="HOTEL_010"
+     data-search="El propio sitio de la marca hace referencia a &#x27;Family Programming&#x27; y a clubes infantiles (&#x27;kids-only clubs&#x27;) como parte de su oferta, junto a su posicionamiento principal de música y vida nocturna. Explicitly the brand&#x27;s own site (&#x27;el propio sitio de la marca&#x27;); names an actual kids&#x27;-club offering, but at brand level, not confirmed for this specific property.">
+  <div class="card-head">
+    <span class="id mono">EVID_059</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-brand"><span class="dot"></span>marca</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-medium"><span class="dot"></span>relevancia: media</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_176">CHUNK_176</a> — <a href="documents.html#DOC_059">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">kids_club</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio sitio de la marca hace referencia a &#x27;Family Programming&#x27; y a clubes infantiles (&#x27;kids-only clubs&#x27;) como parte de su oferta, junto a su posicionamiento principal de música y vida nocturna.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Explicitly the brand&#x27;s own site (&#x27;el propio sitio de la marca&#x27;); names an actual kids&#x27;-club offering, but at brand level, not confirmed for this specific property.</div>
+</div>
+
+<div class="card" id="EVID_060" data-filterable data-need="IN_002"
+     data-evidence-type="claim" data-dimension="quiet_environment" data-scope="brand"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_010"
+     data-search="El propio sitio de la marca describe su posicionamiento en torno a la música, afirmando que &#x27;music is a force — a kinetic spirit that&#x27;s ageless and electric&#x27;, y enmarca sus propiedades como &#x27;destinations where anything is possible&#x27;. Pure brand tagline / promotional language from the brand&#x27;s own site, not an operational fact.">
+  <div class="card-head">
+    <span class="id mono">EVID_060</span>
+    <span class="badge type-claim"><span class="dot"></span>afirmación</span> <span class="badge scope-brand"><span class="dot"></span>marca</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_165">CHUNK_165</a> — <a href="documents.html#DOC_055">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_002">IN_002</a> · <span class="tag">quiet_environment</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«El propio sitio de la marca describe su posicionamiento en torno a la música, afirmando que &#x27;music is a force — a kinetic spirit that&#x27;s ageless and electric&#x27;, y enmarca sus propiedades como &#x27;destinations where anything is possible&#x27;.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">Pure brand tagline / promotional language from the brand&#x27;s own site, not an operational fact.</div>
+</div>
+
+<div class="card" id="EVID_061" data-filterable data-need="IN_004"
+     data-evidence-type="inference" data-dimension="kids_club" data-scope="property"
+     data-strength="low" data-polarity="exists" data-entity="HOTEL_010"
+     data-search="Esto sugiere que la propiedad no es exclusivamente para adultos, aunque su comunicación principal enfatiza el entretenimiento por encima del viaje familiar. &#x27;Suggests&#x27; signals a drawn conclusion, not a stated fact — inference specifically about this property, drawing on the brand-level Family Programming mention (EVID_059).">
+  <div class="card-head">
+    <span class="id mono">EVID_061</span>
+    <span class="badge type-inference"><span class="dot"></span>inferencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-low"><span class="dot"></span>fuerza: baja</span> <span class="badge rel-low"><span class="dot"></span>relevancia: baja</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_177">CHUNK_177</a> — <a href="documents.html#DOC_059">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_004">IN_004</a> · <span class="tag">kids_club</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«Esto sugiere que la propiedad no es exclusivamente para adultos, aunque su comunicación principal enfatiza el entretenimiento por encima del viaje familiar.»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">&#x27;Suggests&#x27; signals a drawn conclusion, not a stated fact — inference specifically about this property, drawing on the brand-level Family Programming mention (EVID_059).</div>
+</div>
+
+<div class="card" id="EVID_062" data-filterable data-need="IN_003"
+     data-evidence-type="evidence" data-dimension="beachfront_or_scenic" data-scope="property"
+     data-strength="medium" data-polarity="exists" data-entity="HOTEL_006"
+     data-search="con vistas hacia Formentera y el casco antiguo de Ibiza NEW (v0.3.1) — granularity split from EVID_039: the concrete, checkable views-fact isolated from the surrounding promotional superlative (&#x27;the epitome of Mediterranean indulgence&#x27;). Views toward Formentera and Ibiza&#x27;s old town are a specific, property-level scenic claim.">
+  <div class="card-head">
+    <span class="id mono">EVID_062</span>
+    <span class="badge type-evidence"><span class="dot"></span>evidencia</span> <span class="badge scope-property"><span class="dot"></span>propiedad</span> <span class="badge pol-exists"><span class="dot"></span>existe</span>
+    <span class="badge str-medium"><span class="dot"></span>fuerza: media</span> <span class="badge rel-high"><span class="dot"></span>relevancia: alta</span>
+  </div>
+  <div class="fieldrow"><span class="k">Chunk</span><span class="v"><a href="chunks.html#CHUNK_091">CHUNK_091</a> — <a href="documents.html#DOC_031">documento</a></span></div>
+  <div class="fieldrow"><span class="k">Need / Dimensión</span><span class="v"><a href="information-needs.html#IN_003">IN_003</a> · <span class="tag">beachfront_or_scenic</span></span></div>
+  <h3>Texto <span style="font-weight:400;color:var(--ink-faint)">(fragmento exacto, trazable al chunk)</span></h3>
+  <div class="body-text">«con vistas hacia Formentera y el casco antiguo de Ibiza»</div>
+  <h3>Interpretación</h3>
+  <div class="rationale">NEW (v0.3.1) — granularity split from EVID_039: the concrete, checkable views-fact isolated from the surrounding promotional superlative (&#x27;the epitome of Mediterranean indulgence&#x27;). Views toward Formentera and Ibiza&#x27;s old town are a specific, property-level scenic claim.</div>
+</div>
+
+</div>
+
+<footer class="sitefoot">Generado por src/research/build.py a partir de data/*.jsonl — dataset hospitality_es_hotels@0.3.2. No es una vista en vivo: vuelve a ejecutar <code>python -m research.build</code> tras cambiar el dataset.</footer>
+</main>
+</div>
+<script>
+/* AI Search Diagnostic Lab — Research Interface
+   Generic, dependency-free client-side filter/search + cross-page
+   deep-linking. Hand-written (not generated) — used by chunks.html,
+   evidence.html, documents.html, relevance.html.
+
+   Convention:
+   - A filter control (input[type=search] or select) carries
+     data-filter="<key>".
+   - A filterable item carries data-filterable and, for each key it
+     can be filtered on, data-<key>="<value>" (lowercased). A value can
+     be a "|"-joined list (e.g. data-evidence-type="evidence|claim")
+     when an item legitimately has more than one — e.g. a chunk with
+     several evidence annotations of different types — and it matches
+     the filter if ANY of the piped values equals the selected one.
+   - A free-text search control uses data-filter="q" and matches
+     against the item's data-search attribute (or its text content
+     if data-search is absent).
+   - On load, query-string params (?entity=HOTEL_001) pre-fill any
+     control whose data-filter matches the param name, so other pages
+     can deep-link straight into a filtered view.
+   - The URL is kept in sync via replaceState so a filtered view can
+     be bookmarked/shared even though this is a static site. */
+(function () {
+  "use strict";
+
+  function normalize(v) {
+    return (v || "").toString().trim().toLowerCase();
+  }
+
+  function initFilterGroup(root) {
+    var controls = Array.prototype.slice.call(root.querySelectorAll("[data-filter]"));
+    var items = Array.prototype.slice.call(root.querySelectorAll("[data-filterable]"));
+    var countEl = root.querySelector("[data-filter-count]");
+    if (!controls.length || !items.length) return;
+
+    var params = new URLSearchParams(window.location.search);
+    controls.forEach(function (ctrl) {
+      var key = ctrl.getAttribute("data-filter");
+      if (params.has(key)) {
+        ctrl.value = params.get(key);
+      }
+    });
+
+    function apply() {
+      var state = {};
+      controls.forEach(function (ctrl) {
+        var key = ctrl.getAttribute("data-filter");
+        var val = normalize(ctrl.value);
+        if (val) state[key] = val;
+      });
+
+      var shown = 0;
+      items.forEach(function (item) {
+        var visible = true;
+        for (var key in state) {
+          if (key === "q") {
+            var haystack = normalize(item.getAttribute("data-search") || item.textContent);
+            if (haystack.indexOf(state.q) === -1) { visible = false; break; }
+          } else {
+            var raw = item.getAttribute("data-" + key) || "";
+            var tokens = normalize(raw).split("|");
+            if (tokens.indexOf(state[key]) === -1) { visible = false; break; }
+          }
+        }
+        item.hidden = !visible;
+        if (visible) shown++;
+      });
+
+      if (countEl) countEl.textContent = shown + " / " + items.length;
+
+      var qs = new URLSearchParams();
+      for (var k in state) qs.set(k, state[k]);
+      var newUrl = window.location.pathname + (qs.toString() ? "?" + qs.toString() : "");
+      window.history.replaceState(null, "", newUrl);
+    }
+
+    controls.forEach(function (ctrl) {
+      var evt = ctrl.tagName === "SELECT" ? "change" : "input";
+      ctrl.addEventListener(evt, apply);
+    });
+
+    var resetBtn = root.querySelector("[data-filter-reset]");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        controls.forEach(function (ctrl) { ctrl.value = ""; });
+        apply();
+      });
+    }
+
+    apply();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.slice.call(document.querySelectorAll("[data-filter-group]")).forEach(initFilterGroup);
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Necesidades de información — AI Search Diagnostic Lab</title>
+<style>
+/* AI Search Diagnostic Lab — Research Interface
+   Static, dependency-free stylesheet. Generated pages link this file;
+   it is hand-written (the one part of research/ that is NOT
+   generated from data) — see src/research/build.py. */
+
+:root {
+  --paper: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f1ee;
+  --ink: #1b1e1c;
+  --ink-muted: #565b57;
+  --ink-faint: #83887f;
+  --rule: #dcdfd8;
+  --rule-strong: #c1c6bc;
+  --accent: #0f6b5c;
+  --accent-soft: #e3efe9;
+  --warn: #9a6a13;
+  --warn-soft: #f7eed9;
+  --crit: #a3352b;
+  --crit-soft: #f8e6e3;
+  --muted-badge: #5a5f6b;
+  --muted-badge-soft: #eceef2;
+  --link: #0f6b5c;
+  --code-bg: #eef0ec;
+  --shadow: 0 1px 2px rgba(20, 24, 20, .06), 0 4px 14px -8px rgba(20, 24, 20, .18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14171a;
+    --surface: #1b1f22;
+    --surface-2: #21262a;
+    --ink: #e7e9e4;
+    --ink-muted: #a9aea6;
+    --ink-faint: #767c74;
+    --rule: #2c3236;
+    --rule-strong: #3a4146;
+    --accent: #52b8a1;
+    --accent-soft: #16302a;
+    --warn: #d9a94a;
+    --warn-soft: #332a15;
+    --crit: #e08579;
+    --crit-soft: #332019;
+    --muted-badge: #a7acb8;
+    --muted-badge-soft: #262a30;
+    --link: #52b8a1;
+    --code-bg: #20262a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px -12px rgba(0, 0, 0, .6);
+  }
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: light dark; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+code, .mono, .id { font-family: "SF Mono", "Cascadia Code", Consolas, "Courier New", monospace; }
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---- shell / nav ---- */
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+@media (max-width: 860px) { .shell { grid-template-columns: 1fr; } }
+
+nav.sitenav {
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  padding: 20px 14px;
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+}
+@media (max-width: 860px) { nav.sitenav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); } }
+nav.sitenav .brand { font-weight: 700; font-size: 14.5px; margin-bottom: 2px; }
+nav.sitenav .brand-sub { font-family: monospace; font-size: 11px; color: var(--ink-faint); margin-bottom: 16px; }
+nav.sitenav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+nav.sitenav li a {
+  display: block; padding: 7px 9px; border-radius: 5px; color: var(--ink-muted); font-size: 13.5px;
+}
+nav.sitenav li a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+nav.sitenav li a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav.sitenav .navgroup-label {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-faint);
+  margin: 16px 0 4px; padding: 0 9px;
+}
+nav.sitenav .navgroup-label:first-of-type { margin-top: 4px; }
+
+main.content { padding: 32px 40px 80px; max-width: 1180px; }
+@media (max-width: 640px) { main.content { padding: 20px 16px 60px; } }
+
+header.pagehead { margin-bottom: 26px; border-bottom: 1px solid var(--rule-strong); padding-bottom: 16px; }
+header.pagehead h1 { font-size: 26px; margin: 0 0 6px; }
+header.pagehead .lede { color: var(--ink-muted); max-width: 74ch; margin: 0; font-size: 15px; }
+header.pagehead .crumbs { font-family: monospace; font-size: 11.5px; color: var(--ink-faint); margin-bottom: 8px; }
+
+h2 { font-size: 19px; margin: 34px 0 12px; }
+h2:first-of-type { margin-top: 0; }
+h3 { font-size: 15.5px; margin: 20px 0 8px; }
+p { max-width: 76ch; }
+
+/* ---- status / phase callouts ---- */
+.callout { border-left: 3px solid var(--rule-strong); background: var(--surface-2); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; font-size: 15px; color: var(--ink-muted); }
+.callout.ok { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--ink); }
+.callout.not-implemented { border-color: var(--ink-faint); background: var(--surface-2); font-style: italic; }
+
+/* ---- badges ---- */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; font-family: monospace; font-size: 10.5px;
+  letter-spacing: .03em; text-transform: uppercase; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+  border: 1px solid currentColor; white-space: nowrap; line-height: 1.6;
+}
+.badge .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.badge.type-evidence { color: var(--accent); background: var(--accent-soft); }
+.badge.type-claim { color: var(--warn); background: var(--warn-soft); }
+.badge.type-inference { color: #4a5fc1; background: #e6e9fb; }
+.badge.type-noise { color: var(--muted-badge); background: var(--muted-badge-soft); }
+@media (prefers-color-scheme: dark) { .badge.type-inference { color: #9aa7f5; background: #1d2140; } }
+.badge.scope-property { color: var(--accent); background: var(--accent-soft); }
+.badge.scope-brand { color: #8a4fae; background: #f1e6f7; }
+.badge.scope-format { color: var(--warn); background: var(--warn-soft); }
+.badge.scope-locality { color: var(--muted-badge); background: var(--muted-badge-soft); }
+@media (prefers-color-scheme: dark) { .badge.scope-brand { color: #cb9bea; background: #2c1d37; } }
+.badge.pol-exists { color: var(--accent); }
+.badge.pol-absent { color: var(--crit); }
+.badge.pol-typical { color: var(--warn); }
+.badge.str-high { color: var(--accent); }
+.badge.str-medium { color: var(--warn); }
+.badge.str-low { color: var(--muted-badge); }
+.badge.rel-high { color: var(--accent); }
+.badge.rel-medium { color: var(--warn); }
+.badge.rel-low, .badge.rel-none { color: var(--muted-badge); }
+.badge.status-verified_official_site { color: var(--accent); }
+.badge.status-partially_verified { color: var(--warn); }
+.badge.status-public_knowledge_conservative { color: var(--crit); }
+.badge.cov-covered { color: var(--accent); background: var(--accent-soft); }
+.badge.cov-partially_covered { color: var(--warn); background: var(--warn-soft); }
+.badge.cov-not_covered { color: var(--crit); background: var(--crit-soft); }
+.tag { font-family: monospace; font-size: 11px; color: var(--ink-muted); background: var(--surface-2); border: 1px solid var(--rule); padding: 1px 7px; border-radius: 4px; display: inline-block; }
+
+/* ---- cards / lists ---- */
+.card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px;
+  box-shadow: var(--shadow); margin-bottom: 14px; scroll-margin-top: 84px;
+}
+.card > .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.card > .card-head .name { font-weight: 700; font-size: 15.5px; }
+.card > .card-head .spacer { margin-left: auto; }
+.card .fieldrow { display: flex; gap: 8px; margin: 4px 0; font-size: 15px; }
+.card .fieldrow .k { color: var(--ink-faint); min-width: 108px; flex: none; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+.card .fieldrow .v { color: var(--ink); }
+.card .body-text { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
+.card .body-text.chunk-text { font-size: 16px; line-height: 1.6; }
+.card details.nested { margin-top: 8px; }
+.card details.nested > summary { cursor: pointer; font-size: 13px; color: var(--ink-muted); padding: 4px 0; }
+.card .rationale { font-size: 15px; color: var(--ink-muted); font-style: italic; margin-top: 6px; }
+.mini-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mini-list li { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; background: var(--surface-2); font-size: 15px; }
+
+/* ---- filter bar ---- */
+.filterbar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: end; background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; position: sticky; top: 0; z-index: 5; box-shadow: var(--shadow);
+}
+.filterbar .field { display: flex; flex-direction: column; gap: 3px; }
+.filterbar label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-faint); }
+.filterbar input[type="search"], .filterbar select {
+  font: inherit; font-size: 15px; padding: 6px 8px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--paper); color: var(--ink); min-width: 130px;
+}
+.filterbar input[type="search"] { min-width: 220px; }
+.filterbar .count { margin-left: auto; font-size: 12.5px; color: var(--ink-muted); align-self: center; font-family: monospace; }
+.filterbar button.reset {
+  font: inherit; font-size: 12.5px; padding: 6px 10px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--surface-2); color: var(--ink-muted); cursor: pointer;
+}
+.filterbar button.reset:hover { color: var(--ink); }
+[data-filterable][hidden] { display: none !important; }
+
+/* ---- tables ---- */
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; margin: 10px 0 20px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 15px; }
+thead th { position: sticky; top: 0; background: var(--surface-2); text-align: left; padding: 9px 11px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-muted); border-bottom: 1px solid var(--rule-strong); }
+tbody td { padding: 9px 11px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surface-2); }
+
+/* ---- stat tiles ---- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: 16px 0 26px; }
+.stat-tile { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; box-shadow: var(--shadow); }
+.stat-tile .num { font-family: monospace; font-size: 26px; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-tile .label { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; }
+.stat-tile a { color: inherit; display: block; }
+.stat-tile a:hover { text-decoration: none; }
+.stat-tile a:hover .num { text-decoration: underline; }
+
+/* ---- pipeline diagram ---- */
+.pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.pipeline .step { border: 1px solid var(--rule-strong); border-radius: 6px; padding: 8px 12px; font-size: 15px; background: var(--surface); }
+.pipeline .step.done { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.pipeline .step.future { color: var(--ink-faint); border-style: dashed; }
+.pipeline .arrow { color: var(--ink-faint); }
+
+/* ---- provenance chain ---- */
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: monospace; font-size: 12.5px; margin: 10px 0; }
+.chain .node { border: 1px solid var(--rule-strong); border-radius: 5px; padding: 5px 9px; background: var(--surface); }
+.chain .arrow { color: var(--ink-faint); }
+
+/* ---- taxonomy grid (fact/observation/evidence/...) ---- */
+.taxo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 14px 0; }
+.taxo-item { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; background: var(--surface); }
+.taxo-item .term { font-family: monospace; font-weight: 700; font-size: 12.5px; text-transform: uppercase; color: var(--accent); }
+.taxo-item p { margin: 6px 0 0; font-size: 15px; color: var(--ink-muted); }
+
+footer.sitefoot { border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 16px; font-size: 12px; color: var(--ink-faint); font-family: monospace; }
+
+.hierarchy { margin: 10px 0 18px; }
+.hierarchy .need { font-weight: 700; margin-bottom: 4px; }
+.hierarchy .outcome { color: var(--ink-faint); font-style: italic; font-size: 15px; margin: 2px 0 10px; }
+.hierarchy ul.dims { list-style: none; margin: 0; padding-left: 4px; display: flex; flex-direction: column; gap: 10px; }
+.hierarchy ul.dims > li { border-left: 2px solid var(--accent); padding-left: 12px; }
+.hierarchy ul.dims .dimname { font-family: monospace; font-weight: 600; }
+.hierarchy ul.crit { list-style: none; margin: 4px 0 0; padding: 0; }
+.hierarchy ul.crit li { font-size: 14px; color: var(--ink-muted); padding: 2px 0 2px 14px; position: relative; }
+.hierarchy ul.crit li::before { content: "└"; position: absolute; left: 0; color: var(--ink-faint); }
+
+.gap-flag { color: var(--crit); font-weight: 600; font-size: 12px; }
+
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="sitenav"><div class="brand">AI Search Diagnostic Lab</div><div class="brand-sub">dataset hospitality_es_hotels@0.3.2 · CONGELADO · interfaz de investigación</div><ul><div class="navgroup-label">Visión general</div><li><a href="index.html" class="">Panel</a></li><li><a href="methodology.html" class="">Metodología</a></li><li><a href="audit.html" class="">Auditoría del dataset</a></li><div class="navgroup-label">Corpus</div><li><a href="information-needs.html" class="active">Necesidades de información</a></li><li><a href="queries.html" class="">Consultas</a></li><li><a href="entities.html" class="">Entidades</a></li><li><a href="documents.html" class="">Documentos</a></li><li><a href="chunks.html" class="">Chunks</a></li><div class="navgroup-label">Ground truth</div><li><a href="evidence.html" class="">Anotaciones de evidencia</a></li><li><a href="relevance.html" class="">Etiquetas de relevancia</a></li><div class="navgroup-label">Más allá de la Fase 1</div><li><a href="experiments.html" class="">Experimentos</a></li><li><a href="results.html" class="">Resultados</a></li><li><a href="reproducibility.html" class="">Reproducibilidad</a></li></ul></nav>
+<main class="content">
+<header class="pagehead">
+
+<h1>Necesidades de información</h1>
+<p class="lede">Los 5 escenarios de investigación sobre los que se construye este corpus, cada uno con sus restricciones y su jerarquía de dimensión-observable → criterios-de-evidencia.</p>
+</header>
+
+<p class="callout">Cada Necesidad de Información lista TODAS sus <code>dimensions</code> tal cual están en <code>information_needs.jsonl</code> — nada añadido ni quitado. Cada dimensión se clasifica luego como <strong>dimensión observable</strong> (un objetivo válido para una Anotación de Evidencia a nivel de chunk — ver <a href="evidence.html">Anotaciones de evidencia</a> y <code>dimensions_by_need</code> del <code>dataset.json</code> del dataset) o como el <strong>resultado deseado</strong> de la necesidad (un resultado abstracto que ningún chunk puede afirmar directamente, p. ej. "disconnection" — servido solo indirectamente, a través de sus dimensiones observables). Esta clasificación no es un campo nuevo del dataset; se calcula en vivo a partir de la lista de dimensiones ya existente y del vocabulario controlado ya existente.</p>
+<p class="callout">Cada dimensión observable muestra además su <strong>cobertura de evidencia</strong> (<span class="badge cov-covered"><span class="dot"></span>cubierta</span> <span class="badge cov-partially_covered"><span class="dot"></span>parcialmente cubierta</span> <span class="badge cov-not_covered"><span class="dot"></span>no cubierta</span>) — ver <a href="audit.html">Auditoría del dataset</a> para la tabla completa. <strong>"No cubierta" NO significa que el hotel carezca de esa característica</strong>: significa que el corpus experimental actual no tiene todavía anotaciones de evidencia suficientemente claras sobre ese punto. Ver <code>docs/methodology.md</code>, "La ausencia en el corpus no es ausencia en la realidad".</p>
+
+<div class="card" id="IN_001">
+  <div class="card-head"><span class="id mono">IN_001</span><span class="name">Business travel near IFEMA</span>
+    <span class="spacer"></span>
+    <a href="queries.html?need=IN_001">3 consultas →</a>
+  </div>
+  <div class="fieldrow"><span class="k">Descripción</span><span class="v">A traveller needs a hotel that supports a short, efficient business trip near Feria de Madrid (IFEMA), with minimal commute and workable quiet conditions.</span></div>
+  <div class="fieldrow"><span class="k">Intención</span><span class="v"><span class="tag">commercial</span></span></div>
+  <div class="fieldrow"><span class="k">Contexto</span><span class="v">2-4 night weekday business trip tied to a trade fair or congress at IFEMA.</span></div>
+  <div class="fieldrow"><span class="k">Restricciones</span><span class="v"><span class="tag">short_stay_2_4_nights</span> <span class="tag">weekday_travel</span></span></div>
+
+  <h3>Resultado deseado <span style="font-weight:400;color:var(--ink-faint)">(NO observable directamente — ver docs/methodology.md, "Evidence must be observable")</span></h3>
+  <div class="outcome"><span class="tag">business</span> </div>
+
+  <h3>Dimensiones observables <span style="font-weight:400;color:var(--ink-faint)">(objetivos válidos de EvidenceAnnotation.dimension, con sus criterios de evidencia)</span></h3>
+  <div class="hierarchy"><ul class="dims"><li><span class="dimname">IFEMA_proximity</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_001&amp;dimension=IFEMA_proximity">evidencia →</a><ul class="crit"><li>Distancia, ubicación o relación de transporte explícita con IFEMA</li></ul></li><li><span class="dimname">airport_access</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_001&amp;dimension=airport_access">evidencia →</a><ul class="crit"><li>Distancia, ubicación o relación de transporte explícita con un aeropuerto</li></ul></li><li><span class="dimname">meeting_facilities</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_001&amp;dimension=meeting_facilities">evidencia →</a><ul class="crit"><li>Instalaciones explícitas de reuniones/eventos/congresos</li></ul></li><li><span class="dimname">quiet_room</span> <span class="badge cov-not_covered"><span class="dot"></span>no cubierta</span><a href="evidence.html?need=IN_001&amp;dimension=quiet_room">evidencia →</a><ul class="crit"><li>Afirmación explícita sobre el silencio, insonorización o condiciones acústicas de la habitación</li></ul></li></ul></div>
+</div>
+
+<div class="card" id="IN_002">
+  <div class="card-head"><span class="id mono">IN_002</span><span class="name">Relaxation / disconnection in Ibiza</span>
+    <span class="spacer"></span>
+    <a href="queries.html?need=IN_002">3 consultas →</a>
+  </div>
+  <div class="fieldrow"><span class="k">Descripción</span><span class="v">A traveller needs a hotel in Ibiza oriented toward rest, wellness and disconnecting from routine, away from nightlife-driven areas.</span></div>
+  <div class="fieldrow"><span class="k">Intención</span><span class="v"><span class="tag">informational</span></span></div>
+  <div class="fieldrow"><span class="k">Contexto</span><span class="v">Leisure stay, no children, prioritizing calm over entertainment.</span></div>
+  <div class="fieldrow"><span class="k">Restricciones</span><span class="v"><span class="tag">leisure_stay</span> <span class="tag">no_children</span></span></div>
+
+  <h3>Resultado deseado <span style="font-weight:400;color:var(--ink-faint)">(NO observable directamente — ver docs/methodology.md, "Evidence must be observable")</span></h3>
+  <div class="outcome"><span class="tag">disconnection</span> <span class="tag">spa</span> </div>
+
+  <h3>Dimensiones observables <span style="font-weight:400;color:var(--ink-faint)">(objetivos válidos de EvidenceAnnotation.dimension, con sus criterios de evidencia)</span></h3>
+  <div class="hierarchy"><ul class="dims"><li><span class="dimname">adults_oriented</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_002&amp;dimension=adults_oriented">evidencia →</a><ul class="crit"><li>Afirmación explícita de solo adultos o restricción de edad</li></ul></li><li><span class="dimname">quiet_environment</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_002&amp;dimension=quiet_environment">evidencia →</a><ul class="crit"><li>Ubicación rural o apartada explícita</li><li>Distancia explícita respecto a la vida nocturna</li><li>Zona o entorno tranquilo explícito</li><li>Condiciones acústicas/de ruido explícitas</li></ul></li><li><span class="dimname">wellness</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_002&amp;dimension=wellness">evidencia →</a><ul class="crit"><li>Instalación de spa explícita</li><li>Tratamiento de bienestar explícito</li><li>Actividad de yoga explícita</li><li>Actividad de meditación explícita</li></ul></li></ul></div>
+</div>
+
+<div class="card" id="IN_003">
+  <div class="card-head"><span class="id mono">IN_003</span><span class="name">Romantic getaway</span>
+    <span class="spacer"></span>
+    <a href="queries.html?need=IN_003">3 consultas →</a>
+  </div>
+  <div class="fieldrow"><span class="k">Descripción</span><span class="v">A couple needs an intimate, aesthetically distinctive hotel with privacy and a sense of occasion for a short getaway.</span></div>
+  <div class="fieldrow"><span class="k">Intención</span><span class="v"><span class="tag">commercial</span></span></div>
+  <div class="fieldrow"><span class="k">Contexto</span><span class="v">Short leisure trip for two guests, occasion-driven (anniversary, honeymoon, weekend away).</span></div>
+  <div class="fieldrow"><span class="k">Restricciones</span><span class="v"><span class="tag">short_leisure_stay</span> <span class="tag">two_guests</span></span></div>
+
+  <h3>Resultado deseado <span style="font-weight:400;color:var(--ink-faint)">(NO observable directamente — ver docs/methodology.md, "Evidence must be observable")</span></h3>
+  <div class="outcome"><span class="tag">couple_oriented</span> <span class="tag">romantic_atmosphere</span> </div>
+
+  <h3>Dimensiones observables <span style="font-weight:400;color:var(--ink-faint)">(objetivos válidos de EvidenceAnnotation.dimension, con sus criterios de evidencia)</span></h3>
+  <div class="hierarchy"><ul class="dims"><li><span class="dimname">beachfront_or_scenic</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_003&amp;dimension=beachfront_or_scenic">evidencia →</a><ul class="crit"><li>Ubicación explícita en primera línea de playa, frente al mar, o con vistas escénicas</li></ul></li><li><span class="dimname">design</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_003&amp;dimension=design">evidencia →</a><ul class="crit"><li>Diseñador/arquitecto nombrado explícitamente, o descripción explícita de un diseño interior/arquitectónico distintivo</li></ul></li><li><span class="dimname">privacy</span> <span class="badge cov-partially_covered"><span class="dot"></span>parcialmente cubierta</span><a href="evidence.html?need=IN_003&amp;dimension=privacy">evidencia →</a><ul class="crit"><li>Afirmación explícita de privacidad, discreción, aislamiento o acceso restringido a una zona/habitación</li></ul></li></ul></div>
+</div>
+
+<div class="card" id="IN_004">
+  <div class="card-head"><span class="id mono">IN_004</span><span class="name">Family holiday</span>
+    <span class="spacer"></span>
+    <a href="queries.html?need=IN_004">3 consultas →</a>
+  </div>
+  <div class="fieldrow"><span class="k">Descripción</span><span class="v">A family with children needs a hotel with space, child-friendly facilities and safe leisure areas for a multi-day holiday.</span></div>
+  <div class="fieldrow"><span class="k">Intención</span><span class="v"><span class="tag">commercial</span></span></div>
+  <div class="fieldrow"><span class="k">Contexto</span><span class="v">Multi-night holiday travelling with children, prioritizing facilities over city-centre location.</span></div>
+  <div class="fieldrow"><span class="k">Restricciones</span><span class="v"><span class="tag">multi_night_stay</span> <span class="tag">traveling_with_children</span></span></div>
+
+  <h3>Resultado deseado <span style="font-weight:400;color:var(--ink-faint)">(NO observable directamente — ver docs/methodology.md, "Evidence must be observable")</span></h3>
+  <div class="outcome"><span class="tag">family_facilities</span> </div>
+
+  <h3>Dimensiones observables <span style="font-weight:400;color:var(--ink-faint)">(objetivos válidos de EvidenceAnnotation.dimension, con sus criterios de evidencia)</span></h3>
+  <div class="hierarchy"><ul class="dims"><li><span class="dimname">kids_club</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_004&amp;dimension=kids_club">evidencia →</a><ul class="crit"><li>Club infantil explícito o programa supervisado de actividades para niños</li></ul></li><li><span class="dimname">pool</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_004&amp;dimension=pool">evidencia →</a><ul class="crit"><li>Instalación de piscina explícita (incluyendo horarios/normas de acceso específicos)</li></ul></li><li><span class="dimname">room_size</span> <span class="badge cov-partially_covered"><span class="dot"></span>parcialmente cubierta</span><a href="evidence.html?need=IN_004&amp;dimension=room_size">evidencia →</a><ul class="crit"><li>Capacidad de habitación explícita (número de huéspedes) o categoría que dé cabida a un grupo familiar</li></ul></li><li><span class="dimname">safety</span> <span class="badge cov-not_covered"><span class="dot"></span>no cubierta</span><a href="evidence.html?need=IN_004&amp;dimension=safety">evidencia →</a><ul class="crit"><li>Instalación o política de seguridad explícita (p. ej. zona supervisada, horarios de acceso)</li></ul></li></ul></div>
+</div>
+
+<div class="card" id="IN_005">
+  <div class="card-head"><span class="id mono">IN_005</span><span class="name">Airport-convenient stay</span>
+    <span class="spacer"></span>
+    <a href="queries.html?need=IN_005">3 consultas →</a>
+  </div>
+  <div class="fieldrow"><span class="k">Descripción</span><span class="v">A traveller needs a hotel that minimizes transfer time and friction around a flight, for a short layover-style stay.</span></div>
+  <div class="fieldrow"><span class="k">Intención</span><span class="v"><span class="tag">transactional</span></span></div>
+  <div class="fieldrow"><span class="k">Contexto</span><span class="v">One-night stay bracketing an early or late flight, logistics-driven.</span></div>
+  <div class="fieldrow"><span class="k">Restricciones</span><span class="v"><span class="tag">one_night_stay</span> <span class="tag">early_or_late_flight</span></span></div>
+
+  <h3>Resultado deseado <span style="font-weight:400;color:var(--ink-faint)">(NO observable directamente — ver docs/methodology.md, "Evidence must be observable")</span></h3>
+  <div class="outcome"><span class="tag">predictable_logistics</span> <span class="tag">short_stay</span> </div>
+
+  <h3>Dimensiones observables <span style="font-weight:400;color:var(--ink-faint)">(objetivos válidos de EvidenceAnnotation.dimension, con sus criterios de evidencia)</span></h3>
+  <div class="hierarchy"><ul class="dims"><li><span class="dimname">airport_proximity</span> <span class="badge cov-covered"><span class="dot"></span>cubierta</span><a href="evidence.html?need=IN_005&amp;dimension=airport_proximity">evidencia →</a><ul class="crit"><li>Distancia/ubicación/relación de transporte explícita con un aeropuerto</li></ul></li><li><span class="dimname">shuttle_or_transfer</span> <span class="badge cov-partially_covered"><span class="dot"></span>parcialmente cubierta</span><a href="evidence.html?need=IN_005&amp;dimension=shuttle_or_transfer">evidencia →</a><ul class="crit"><li>Servicio de shuttle, traslado o coordinación de transporte mencionado explícitamente</li></ul></li></ul></div>
+</div>
+
+
+<footer class="sitefoot">Generado por src/research/build.py a partir de data/*.jsonl — dataset hospitality_es_hotels@0.3.2. No es una vista en vivo: vuelve a ejecutar <code>python -m research.build</code> tras cambiar el dataset.</footer>
+</main>
+</div>
+<script>
+/* AI Search Diagnostic Lab — Research Interface
+   Generic, dependency-free client-side filter/search + cross-page
+   deep-linking. Hand-written (not generated) — used by chunks.html,
+   evidence.html, documents.html, relevance.html.
+
+   Convention:
+   - A filter control (input[type=search] or select) carries
+     data-filter="<key>".
+   - A filterable item carries data-filterable and, for each key it
+     can be filtered on, data-<key>="<value>" (lowercased). A value can
+     be a "|"-joined list (e.g. data-evidence-type="evidence|claim")
+     when an item legitimately has more than one — e.g. a chunk with
+     several evidence annotations of different types — and it matches
+     the filter if ANY of the piped values equals the selected one.
+   - A free-text search control uses data-filter="q" and matches
+     against the item's data-search attribute (or its text content
+     if data-search is absent).
+   - On load, query-string params (?entity=HOTEL_001) pre-fill any
+     control whose data-filter matches the param name, so other pages
+     can deep-link straight into a filtered view.
+   - The URL is kept in sync via replaceState so a filtered view can
+     be bookmarked/shared even though this is a static site. */
+(function () {
+  "use strict";
+
+  function normalize(v) {
+    return (v || "").toString().trim().toLowerCase();
+  }
+
+  function initFilterGroup(root) {
+    var controls = Array.prototype.slice.call(root.querySelectorAll("[data-filter]"));
+    var items = Array.prototype.slice.call(root.querySelectorAll("[data-filterable]"));
+    var countEl = root.querySelector("[data-filter-count]");
+    if (!controls.length || !items.length) return;
+
+    var params = new URLSearchParams(window.location.search);
+    controls.forEach(function (ctrl) {
+      var key = ctrl.getAttribute("data-filter");
+      if (params.has(key)) {
+        ctrl.value = params.get(key);
+      }
+    });
+
+    function apply() {
+      var state = {};
+      controls.forEach(function (ctrl) {
+        var key = ctrl.getAttribute("data-filter");
+        var val = normalize(ctrl.value);
+        if (val) state[key] = val;
+      });
+
+      var shown = 0;
+      items.forEach(function (item) {
+        var visible = true;
+        for (var key in state) {
+          if (key === "q") {
+            var haystack = normalize(item.getAttribute("data-search") || item.textContent);
+            if (haystack.indexOf(state.q) === -1) { visible = false; break; }
+          } else {
+            var raw = item.getAttribute("data-" + key) || "";
+            var tokens = normalize(raw).split("|");
+            if (tokens.indexOf(state[key]) === -1) { visible = false; break; }
+          }
+        }
+        item.hidden = !visible;
+        if (visible) shown++;
+      });
+
+      if (countEl) countEl.textContent = shown + " / " + items.length;
+
+      var qs = new URLSearchParams();
+      for (var k in state) qs.set(k, state[k]);
+      var newUrl = window.location.pathname + (qs.toString() ? "?" + qs.toString() : "");
+      window.history.replaceState(null, "", newUrl);
+    }
+
+    controls.forEach(function (ctrl) {
+      var evt = ctrl.tagName === "SELECT" ? "change" : "input";
+      ctrl.addEventListener(evt, apply);
+    });
+
+    var resetBtn = root.querySelector("[data-filter-reset]");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        controls.forEach(function (ctrl) { ctrl.value = ""; });
+        apply();
+      });
+    }
+
+    apply();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    Array.prototype.slice.call(document.querySelectorAll("[data-filter-group]")).forEach(initFilterGroup);
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Dataset files are hashed byte-for-byte (MANIFEST.sha256). Never let Git
+# rewrite their line endings: with core.autocrlf=true a fresh Windows clone
+# would otherwise turn LF into CRLF and silently break the integrity hashes.
+data/** -text
+
+# The pre-registered Financial Services documents are identified by the SHA-256 of their exact bytes (dataset.json pre_registration):
+# line endings must not be rewritten by a checkout.
+docs/financial_services/** -text

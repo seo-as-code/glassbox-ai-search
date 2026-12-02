@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="Caja negra frente a caja de cristal: dos pipelines que nunca se confunden" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Caja negra frente a caja de cristal: dos pipelines que nunca se confunden</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6472"/></marker></defs>
+<rect width="960" height="440" rx="12" fill="#ffffff"/>
+<text x="30" y="30" font-size="15" font-weight="700" fill="#1a202c" text-anchor="start" dominant-baseline="central">Caja negra frente a caja de cristal: dos pipelines que nunca se confunden</text>
+<text x="30" y="68" font-size="12.5" font-weight="600" fill="#4a5568" text-anchor="start" dominant-baseline="central">A · Un motor de respuesta real (ChatGPT, Gemini, Perplexity…) — una caja negra</text>
+<text x="30" y="244" font-size="12.5" font-weight="600" fill="#2b6cb0" text-anchor="start" dominant-baseline="central">B · glassbox-ai-search — un pipeline controlado donde cada paso es observable</text>
+<rect x="30" y="92" width="116" height="74" rx="8" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+<text x="88.0" y="121.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Necesidad de</text>
+<text x="88.0" y="137.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">información</text>
+<rect x="160" y="92" width="116" height="74" rx="8" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+<text x="218.0" y="129.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Consulta</text>
+<rect x="290" y="92" width="376" height="74" rx="8" fill="#111827" stroke="#000000" stroke-width="1.5"/>
+<text x="478.0" y="113.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">CAJA NEGRA — no observable</text>
+<text x="478.0" y="129.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">índice · embeddings · reescritura de la consulta · chunking</text>
+<text x="478.0" y="145.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">recuperación · ranking · contexto · generación</text>
+<rect x="680" y="92" width="116" height="74" rx="8" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+<text x="738.0" y="129.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Respuesta</text>
+<rect x="810" y="92" width="116" height="74" rx="8" fill="#b7791f" stroke="#7c5212" stroke-width="1.5"/>
+<text x="868.0" y="113.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Mención · cita</text>
+<text x="868.0" y="129.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">recomendación</text>
+<text x="868.0" y="145.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">(observable)</text>
+<polyline points="146,129.0 158,129.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="276,129.0 288,129.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="666,129.0 678,129.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<polyline points="796,129.0 808,129.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="30" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="88.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Necesidad de</text>
+<text x="88.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">información</text>
+<polyline points="146,305.0 158,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="160" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="218.0" y="305.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Consulta</text>
+<polyline points="276,305.0 288,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="290" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="348.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Corpus</text>
+<text x="348.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">controlado</text>
+<polyline points="406,305.0 418,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="420" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="478.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Evidencia de</text>
+<text x="478.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">referencia</text>
+<polyline points="536,305.0 548,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="550" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="608.0" y="289.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Recuperación</text>
+<text x="608.0" y="305.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">controlada</text>
+<text x="608.0" y="321.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">LEX-1 · DEN-1 · HYB-1</text>
+<polyline points="666,305.0 678,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="680" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="738.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Ranking</text>
+<text x="738.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">controlado</text>
+<polyline points="796,305.0 808,305.0" fill="none" stroke="#5a6472" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="810" y="268" width="116" height="74" rx="8" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="1.5"/>
+<text x="868.0" y="297.0" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle" dominant-baseline="central">Evaluación</text>
+<text x="868.0" y="313.0" font-size="11.0" font-weight="400" fill="#ffffff" text-anchor="middle" dominant-baseline="central">métricas</text>
+<polyline points="218.0,166 218.0,266" fill="none" stroke="#5a6472" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="226.0" y="217.0" font-size="11.5" font-weight="400" fill="#4a5568" text-anchor="start" dominant-baseline="central" font-style="italic">misma entrada</text>
+<polyline points="868.0,166 868.0,266" fill="none" stroke="#5a6472" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<polyline points="868.0,268 868.0,168" fill="none" stroke="#5a6472" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="860.0" y="217.0" font-size="11.5" font-weight="400" fill="#4a5568" text-anchor="end" dominant-baseline="central" font-style="italic">comparación pre-registrada</text>
+<text x="30" y="384" font-size="12" font-weight="400" fill="#1a202c" text-anchor="start" dominant-baseline="central">Entre A y B solo hay dos vínculos: la misma necesidad/consulta y una comparación en condiciones pre-registradas.</text>
+<text x="30" y="408" font-size="12" font-weight="600" fill="#1a202c" text-anchor="start" dominant-baseline="central">Nada de lo que se mide en B se presenta nunca como un hecho sobre el interior de A.</text>
+</svg>
