@@ -7,7 +7,6 @@ lugar de suponer.**
 
 [![CI](https://github.com/seo-as-code/glassbox-ai-search/actions/workflows/ci.yml/badge.svg)](https://github.com/seo-as-code/glassbox-ai-search/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
-![Tests](https://img.shields.io/badge/tests-695%20passing-brightgreen)
 ![Estado](https://img.shields.io/badge/estado-laboratorio%20de%20investigaci%C3%B3n-orange)
 
 > **Estado: laboratorio de investigación, construido en abierto.** La base de datos y el sistema de recuperación

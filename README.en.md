@@ -6,7 +6,6 @@ that every result can be traced, reproduced and audited instead of guessed.**
 
 [![CI](https://github.com/seo-as-code/glassbox-ai-search/actions/workflows/ci.yml/badge.svg)](https://github.com/seo-as-code/glassbox-ai-search/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
-![Tests](https://img.shields.io/badge/tests-695%20passing-brightgreen)
 ![Status](https://img.shields.io/badge/status-research%20lab-orange)
 
 > **Status: research lab, built in public.** The data foundation and the controlled retrieval system are implemented,
