@@ -1,4 +1,4 @@
-# DIAGNÓSTICO METODOLÓGICO — enfoque BLACK-BOX del AI Search Diagnostic Lab
+# DIAGNÓSTICO METODOLÓGICO — enfoque BLACK-BOX de Glassbox AI Search (antes AI Search Diagnostic Lab)
 
 | | |
 |---|---|

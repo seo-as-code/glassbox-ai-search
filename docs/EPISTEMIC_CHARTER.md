@@ -1,4 +1,4 @@
-# Epistemological / Methodological Charter — Black-Box Methodology of the AI Search Diagnostic Lab
+# Epistemological / Methodological Charter — Black-Box Methodology of Glassbox AI Search (formerly AI Search Diagnostic Lab)
 
 | | |
 |---|---|
